@@ -900,6 +900,8 @@ button.ghost{border:1.5px solid var(--line);background:transparent}
         <label><input type="checkbox" id="cOdp" checked> ODP</label>
         <label><input type="checkbox" id="cSite"> Site</label>
         <label><input type="checkbox" id="cClu"> Kelompokkan</label>
+        <label><input type="checkbox" id="cAir" checked> Garis udara</label>
+        <label><input type="checkbox" id="cRoad" checked> Garis darat</label>
       </div>
     </div>
     <div class="fgrid">
@@ -1033,6 +1035,8 @@ function rebuild(){
   odpCount=list.length;$('count').textContent=`${list.length.toLocaleString('id-ID')} ODP · ${siteCount} site`;
 }
 buildSites();rebuild();if($('cSite').checked)siteLayer.addTo(map);
+$('cAir').onchange=()=>{if(line){$('cAir').checked?line.addTo(map):map.removeLayer(line)}};
+$('cRoad').onchange=()=>{if(roadLine){$('cRoad').checked?roadLine.addTo(map):map.removeLayer(roadLine)}};
 $('fSite').onchange=()=>{buildSites();$('count').textContent=`${odpCount.toLocaleString('id-ID')} ODP · ${siteCount} site`};
 ['fSto','fOcc','cClu','fProg','fGol','fTipe'].forEach(i=>$(i).onchange=rebuild);
 (()=>{const dl=$('lopList');Object.values(LP).flat().map(x=>x[0]).filter((v,i,a)=>a.indexOf(v)===i).sort().forEach(v=>{const o=document.createElement('option');o.value=v;dl.appendChild(o)});let tm;$('fLop').addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(rebuild,350)});$('fLop').addEventListener('change',rebuild)})();
@@ -1164,7 +1168,7 @@ function refresh(fit){
     let tot=0,prev=start;if(start)ordered.forEach(s=>{tot+=km(prev,s.pt);prev=s.pt});
     $('dist').textContent=start?`${fmt(tot)} garis lurus (udara)${n>1?' total':''}`:`${ordered[0].pt[0].toFixed(6)}, ${ordered[0].pt[1].toFixed(6)}`;
     $('routeHint').textContent=start?'Garis biru putus-putus lurus di udara. Garis oranye mengikuti jalan. Tombol di atas membuka navigasi di Google Maps.':'Titik awal belum diisi. Isi kolom titik awal atau ketuk GPS. Google Maps akan memakai GPS HP bila titik awal kosong.';
-    if(start)line=L.polyline([start].concat(ordered.map(s=>s.pt)),{color:'#2f7de1',weight:3,dashArray:'6 8',interactive:false}).addTo(map);
+    if(start){line=L.polyline([start].concat(ordered.map(s=>s.pt)),{color:'#2f7de1',weight:3,dashArray:'6 8',interactive:false});if($('cAir').checked)line.addTo(map)}
     if(start)roadRoute(fit);else clearRoad();
   }else{$('info').hidden=true;clearRoad()}
   renderLegs();
@@ -1191,7 +1195,7 @@ async function roadRoute(fit){
     const j=await r.json();
     if(j.code!=='Ok'||!j.routes||!j.routes.length)throw new Error(j.code||'noroute');
     const rt=j.routes[0];
-    roadLine=L.geoJSON(rt.geometry,{style:{color:'#f08c00',weight:5,opacity:.9},interactive:false}).addTo(map);
+    roadLine=L.geoJSON(rt.geometry,{style:{color:'#f08c00',weight:5,opacity:.9},interactive:false});if($('cRoad').checked)roadLine.addTo(map);
     if(fit||newTarget&&startMode!=='gps')map.fitBounds(roadLine.getBounds().pad(.15));
     roadLegs=(rt.legs||[]).map(l=>l.distance/1000);
     box.innerHTML=`<span class="sw"></span><b>${fmt(rt.distance/1000)}</b> lewat jalan${ordered.length>1?' (total)':''} · ±${fmtMin(rt.duration)} naik kendaraan`;
