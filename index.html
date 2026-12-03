@@ -713,11 +713,14 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 .msbtn{display:flex;justify-content:space-between;gap:8px;width:100%;padding:10px 12px;border-radius:12px;border:1.5px solid transparent;background:var(--bg);color:var(--fg);font:inherit;font-size:13px;text-align:left;cursor:pointer}
 .msbtn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .msbtn.on{border-color:var(--line)}
-.mspanel{max-height:230px;overflow:auto;border:1.5px solid var(--line);border-radius:12px;padding:4px;background:var(--bg);margin-top:4px}
+.fgrid>.fc,#lopBox{position:relative}
+.mspanel{position:absolute;left:0;top:100%;margin-top:4px;min-width:max(100%,230px);z-index:60;max-height:240px;overflow:auto;border:1.5px solid var(--line);border-radius:12px;padding:4px;background:var(--bg);box-shadow:0 10px 28px rgba(0,0,0,.28)}
+.mspanel.r{left:auto;right:0}
+#lopPick{position:absolute;left:0;right:0;top:4px;z-index:60;box-shadow:0 10px 28px rgba(0,0,0,.28)}
 .mspanel label{display:flex;gap:9px;align-items:flex-start;padding:7px 6px;font-size:13px;line-height:1.3;border-radius:8px;cursor:pointer}
 .mspanel label input{margin-top:2px;flex:none}
 .mspanel .gh{font-weight:600;font-size:12px;color:var(--muted);padding:8px 6px 2px}
-.mspanel .clr{display:block;width:100%;text-align:left;border:0;background:none;color:#0b6e8a;font:inherit;font-size:12px;padding:6px;cursor:pointer}
+#lopPick .clr,.mspanel .clr{display:block;width:100%;text-align:left;border:0;background:none;color:var(--muted);text-decoration:underline;font:inherit;font-size:12px;padding:6px;cursor:pointer}
 #lopOpts{display:flex;flex-direction:column;gap:6px}
 .lopopt{display:flex;gap:8px;align-items:center;font-size:13px;padding:2px}
 .lopopt2{display:flex;gap:8px;align-items:center;font-size:13px}
@@ -935,8 +938,8 @@ button.ghost{border:1.5px solid var(--line);background:transparent}
       <label class="fc"><small>filter untuk occupancy</small><select id="fOcc" aria-label="Filter occupancy"><option value="">Semua Occupancy</option></select></label>
       <label class="fc"><small>filter untuk program</small><select id="fProg" aria-label="Filter program"><option value="">Semua program</option><option value="beta">ODP program BETA</option><option value="non">Bukan program BETA</option><option value="ni">ODP Non Intervened</option><option value="prio">ODP Prio Occ</option><option value="bp">ODP BETA + Prio Occ (keduanya)</option><option value="lop">ODP yang punya LOP</option></select></label>
       <label class="fc"><small>filter untuk site</small><select id="fSite" aria-label="Filter site"><option value="">Semua site</option><option value="hwa">Site ready Eznet Wireless (127)</option></select></label>
-      <label class="fc wide"><small>filter nama proyek LOP atau ID iHLD</small><input type="text" id="fLop" placeholder="ketik nama proyek atau ID iHLD" autocomplete="off"><datalist id="lopList"></datalist></label>
-      <div class="fc wide" id="lopBox"><small>pilih LOP (centang, bisa lebih dari satu)</small><div id="lopChips"></div><div id="lopOpts" hidden><label class="lopopt"><input type="checkbox" id="cOther" checked> Tampilkan ODP lain (di luar LOP terpilih)</label><div class="lopopt2"><span>Cek ODP lain dalam radius</span><select id="nearR"><option value="0">tidak dicek</option><option value="50">50 m</option><option value="100" selected>100 m</option><option value="200">200 m</option><option value="500">500 m</option><option value="1000">1 km</option></select></div><div id="lopNear" class="hint"></div></div><button type="button" class="lopbtn" id="lopToggle">Pilih LOP ▾</button><div id="lopPick" hidden></div></div>
+      <label class="fc wide"><small>filter LOP: ketik nama atau ID iHLD, lalu centang</small><input type="text" id="fLop" placeholder="ketik nama proyek atau ID iHLD" autocomplete="off"><datalist id="lopList"></datalist></label>
+      <div class="fc wide" id="lopBox"><div id="lopPick" hidden></div><div id="lopChips"></div><div id="lopOpts" hidden><label class="lopopt"><input type="checkbox" id="cOther" checked> Tampilkan ODP lain (di luar LOP terpilih)</label><div class="lopopt2"><span>Cek ODP lain dalam radius</span><select id="nearR"><option value="0">tidak dicek</option><option value="50">50 m</option><option value="100" selected>100 m</option><option value="200">200 m</option><option value="500">500 m</option><option value="1000">1 km</option></select></div><div id="lopNear" class="hint"></div></div></div>
       <label class="fc"><small>filter tipe desain</small><select id="fTipe" aria-label="Filter tipe desain"><option value="">Semua tipe desain</option><option value="g:PT2">PT2 (semua)</option><option value="g:PT3">PT3 (semua, termasuk Feeder)</option><option value="t:FEEDER-BRANCHING-AERIAL-DIST-AERIAL">FEEDER-BRANCHING-AERIAL-DIST-AERIAL</option><option value="t:FEEDER-STO-AERIAL-DIST-AERIAL">FEEDER-STO-AERIAL-DIST-AERIAL</option><option value="t:PT2-AERIAL">PT2-AERIAL</option><option value="t:PT3-AERIAL">PT3-AERIAL</option><option value="t:PT3-BRANCHING-AERIAL">PT3-BRANCHING-AERIAL</option></select></label>
       <label class="fc"><small>filter untuk bulan golive</small><select id="fGol" aria-label="Filter bulan golive"><option value="">Semua bulan golive</option></select></label>
     </div>
@@ -1057,23 +1060,24 @@ function renderLop(withList){
   const ch=$('lopChips');ch.innerHTML='';
   lopSel.forEach(p=>{const d=document.createElement('span');d.className='lchip';d.style.borderColor=lopCol[p];d.innerHTML=`<i style="border-color:${lopCol[p]}"></i><span>${esc(p)}</span><b data-p="${esc(p)}" title="Hapus">×</b>`;ch.appendChild(d)});
   $('lopOpts').hidden=!lopSel.length;
-  $('lopToggle').textContent=(lopSel.length?lopSel.length+' LOP dipilih':'Pilih LOP')+(lopOpen?' ▴':' ▾');
   const box=$('lopPick');box.hidden=!lopOpen;if(!lopOpen||!withList)return;
   const q=$('fLop').value.trim().toLowerCase();
   const items=lopNames.filter(p=>!q||p.toLowerCase().includes(q)||[...lopIh[p]].some(i=>i.includes(q)));
   const top=box.scrollTop;
-  box.innerHTML=items.slice(0,150).map(p=>`<label><input type="checkbox" data-p="${esc(p)}" ${lopSel.includes(p)?'checked':''}><span>${esc(p)}<small>${lopCnt[p]} ODP · iHLD ${[...lopIh[p]].slice(0,3).join(', ')}</small></span></label>`).join('')+(items.length>150?'<div class="hint" style="padding:6px">Menampilkan 150 dari '+items.length+'. Ketik di kolom filter untuk mempersempit.</div>':'')||'<div class="hint" style="padding:6px">Tidak ada LOP yang cocok.</div>';
+  box.innerHTML='<button type="button" class="clr" data-close="1">Tutup daftar</button>'+items.slice(0,150).map(p=>`<label><input type="checkbox" data-p="${esc(p)}" ${lopSel.includes(p)?'checked':''}><span>${esc(p)}<small>${lopCnt[p]} ODP · iHLD ${[...lopIh[p]].slice(0,3).join(', ')}</small></span></label>`).join('')+(items.length>150?'<div class="hint" style="padding:6px">Menampilkan 150 dari '+items.length+'. Ketik di kolom filter untuk mempersempit.</div>':'')||'<div class="hint" style="padding:6px">Tidak ada LOP yang cocok.</div>';
   box.scrollTop=top;
 }
 function toggleLop(p,on){
   if(on&&!lopSel.includes(p)){lopCol[p]=LPC.find(c=>!lopSel.some(q=>lopCol[q]===c))||LPC[lopSel.length%LPC.length];lopSel.push(p)}
   if(!on)lopSel=lopSel.filter(q=>q!==p);
-  renderLop(false);rebuild();
+  renderLop(false);rebuild();if(on)fitLop();else if(lopSel.length)fitLop();
 }
-$('lopToggle').onclick=()=>{lopOpen=!lopOpen;renderLop(true)};
+$('fLop').addEventListener('focus',()=>{document.querySelectorAll('.mspanel').forEach(x=>x.hidden=true);lopOpen=true;renderLop(true)});
+$('fLop').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key==='Escape'){lopOpen=false;renderLop(true)}});
+$('lopPick').onclick=e=>{if(e.target.dataset&&e.target.dataset.close){lopOpen=false;renderLop(true)}};
 $('lopPick').onchange=e=>{const p=e.target.dataset&&e.target.dataset.p;if(p!=null)toggleLop(p,e.target.checked)};
 $('lopChips').onclick=e=>{const p=e.target.dataset&&e.target.dataset.p;if(p!=null){toggleLop(p,false);if(lopOpen)renderLop(true)}};
-$('fLop').addEventListener('input',()=>{if(lopOpen)renderLop(true)});
+$('fLop').addEventListener('input',()=>{lopOpen=true;renderLop(true)});
 const MS={};const getV=id=>MS[id]?[...MS[id]]:[];
 const passAll=(o,fs,fo,fp,fg)=>(!fs.length||fs.includes(o[7]))&&(!fo.length||fo.includes(o[6]))&&(!fp.length||fp.some(f=>passProg(o[0],f)))&&(!fg.length||fg.some(g=>passGol(o,g)));
 function multi(id){
@@ -1091,7 +1095,7 @@ function multi(id){
     [...s.children].forEach(c=>{if(c.tagName==='OPTGROUP'){h+=`<div class="gh">${esc(c.label)}</div>`;[...c.children].forEach(add)}else if(c.value!=='')add(c)});
     pn.innerHTML=h;
   };
-  btn.onclick=()=>{const open=pn.hidden;document.querySelectorAll('.mspanel').forEach(x=>x.hidden=true);if(open){draw();pn.hidden=false}};
+  btn.onclick=()=>{const open=pn.hidden;document.querySelectorAll('.mspanel').forEach(x=>x.hidden=true);if(lopOpen){lopOpen=false;renderLop(true)}if(open){draw();pn.hidden=false;const fr=d.getBoundingClientRect(),pr=d.parentElement.getBoundingClientRect();pn.classList.toggle('r',fr.left>pr.left+pr.width/2)}};
   pn.onchange=e=>{const v=e.target.value;e.target.checked?MS[id].add(v):MS[id].delete(v);txt();s.dispatchEvent(new Event('change'))};
   pn.onclick=e=>{if(e.target.classList.contains('clr')){MS[id].clear();txt();draw();s.dispatchEvent(new Event('change'))}};
   txt();
@@ -1111,6 +1115,19 @@ function lopNear(base,lopList){
   return{list:res};
 }
 $('cOther').onchange=rebuild;$('nearR').onchange=rebuild;
+let lastLop=[];
+function fitLop(){
+  if(!lastLop.length)return;
+  const pts=lastLop.map(o=>[o[1],o[2]]);
+  const r=$('ctrl').getBoundingClientRect();
+  const bot=(r.top>innerHeight*.3&&r.top<innerHeight)?Math.round(innerHeight-r.top):0;
+  const bd=L.latLngBounds(pts);
+  map.fitBounds(bd,{paddingTopLeft:[40,60],paddingBottomRight:[40,bot+30],maxZoom:18});
+}
+document.addEventListener('pointerdown',e=>{
+  if(!e.target.closest('.mspanel,.msbtn'))document.querySelectorAll('.mspanel').forEach(x=>x.hidden=true);
+  if(lopOpen&&!e.target.closest('#lopPick,#fLop,.lchip')){lopOpen=false;renderLop(true)}
+},true);
 function rebuild(){
   if(odpLayer)map.removeLayer(odpLayer);
   const [fs,fo,fp,fg,ft]=['fSto','fOcc','fProg','fGol','fTipe'].map(getV);
@@ -1118,6 +1135,7 @@ function rebuild(){
   const base=ODP.filter(o=>passAll(o,fs,fo,fp,fg));
   const lopList=base.filter(o=>lopOK(o[0],fl,ft));
   const list=(lopSel.length&&$('cOther').checked)?base:lopList;
+  lastLop=(lopSel.length||fl)?lopList:[];
   odpLayer=$('cClu').checked?L.markerClusterGroup({chunkedLoading:true,iconCreateFunction:clusterIcon,showCoverageOnHover:false,maxClusterRadius:50,disableClusteringAtZoom:17}):L.layerGroup();
   const ms=list.map(odpMarker);
   odpLayer.addLayers?odpLayer.addLayers(ms):ms.forEach(m=>odpLayer.addLayer(m));
@@ -1132,7 +1150,7 @@ $('cAir').onchange=()=>{if(line){$('cAir').checked?line.addTo(map):map.removeLay
 $('cRoad').onchange=()=>{if(roadLine){$('cRoad').checked?roadLine.addTo(map):map.removeLayer(roadLine)}};
 $('fSite').onchange=()=>{buildSites();$('count').textContent=`${odpCount.toLocaleString('id-ID')} ODP · ${siteCount} site`};
 ['fSto','fOcc','cClu','fProg','fGol','fTipe'].forEach(i=>$(i).onchange=rebuild);
-(()=>{const dl=$('lopList');Object.values(LP).flat().map(x=>x[0]).filter((v,i,a)=>a.indexOf(v)===i).sort().forEach(v=>{const o=document.createElement('option');o.value=v;dl.appendChild(o)});let tm;$('fLop').addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(()=>{if(!lopSel.length)rebuild()},350)});$('fLop').addEventListener('change',()=>{if(!lopSel.length)rebuild()})})();
+(()=>{const dl=$('lopList');Object.values(LP).flat().map(x=>x[0]).filter((v,i,a)=>a.indexOf(v)===i).sort().forEach(v=>{const o=document.createElement('option');o.value=v;dl.appendChild(o)});let tm;$('fLop').addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(()=>{if(!lopSel.length){rebuild();fitLop()}},350)});$('fLop').addEventListener('change',()=>{if(!lopSel.length){rebuild();fitLop()}})})();
 $('cOdp').onchange=()=>{$('cOdp').checked?odpLayer.addTo(map):map.removeLayer(odpLayer);if(ringLayer)$('cOdp').checked?ringLayer.addTo(map):map.removeLayer(ringLayer)};
 $('cSite').onchange=()=>$('cSite').checked?siteLayer.addTo(map):map.removeLayer(siteLayer);
 function lab(){map.getContainer().classList.toggle('nolabel',map.getZoom()<12)}
