@@ -709,6 +709,32 @@ a.btn{display:inline-block;text-decoration:none;text-align:center;box-sizing:bor
 button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .seg{display:flex;gap:6px}.seg button{flex:1}
 .hint{font-size:12px;color:var(--muted);line-height:1.4;margin:0}
+.fgrid>.fc{align-self:start}
+.msbtn{display:flex;justify-content:space-between;gap:8px;width:100%;padding:10px 12px;border-radius:12px;border:1.5px solid transparent;background:var(--bg);color:var(--fg);font:inherit;font-size:13px;text-align:left;cursor:pointer}
+.msbtn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.msbtn.on{border-color:var(--line)}
+.mspanel{max-height:230px;overflow:auto;border:1.5px solid var(--line);border-radius:12px;padding:4px;background:var(--bg);margin-top:4px}
+.mspanel label{display:flex;gap:9px;align-items:flex-start;padding:7px 6px;font-size:13px;line-height:1.3;border-radius:8px;cursor:pointer}
+.mspanel label input{margin-top:2px;flex:none}
+.mspanel .gh{font-weight:600;font-size:12px;color:var(--muted);padding:8px 6px 2px}
+.mspanel .clr{display:block;width:100%;text-align:left;border:0;background:none;color:#0b6e8a;font:inherit;font-size:12px;padding:6px;cursor:pointer}
+#lopOpts{display:flex;flex-direction:column;gap:6px}
+.lopopt{display:flex;gap:8px;align-items:center;font-size:13px;padding:2px}
+.lopopt2{display:flex;gap:8px;align-items:center;font-size:13px}
+.lopopt2 span{flex:none}
+#lopNear{padding:2px;line-height:1.6}
+#lopNear .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin:0 3px 0 6px}
+#lopChips{display:flex;flex-wrap:wrap;gap:5px}
+#lopChips:empty{display:none}
+.lchip{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:99px;background:var(--bg);border:1.5px solid;font-size:12px;max-width:100%}
+.lchip i{width:11px;height:11px;border-radius:50%;flex:none;border:3px solid}
+.lchip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lchip b{cursor:pointer;padding:0 3px;font-size:15px;line-height:1}
+.lopbtn{padding:9px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--fg);font:inherit;font-size:13px;text-align:left;cursor:pointer}
+#lopPick{max-height:210px;overflow:auto;border:1.5px solid var(--line);border-radius:12px;padding:4px;background:var(--bg)}
+#lopPick label{display:flex;gap:9px;align-items:flex-start;padding:7px 6px;font-size:13px;line-height:1.3;border-radius:8px;cursor:pointer}
+#lopPick label input{margin-top:2px;flex:none}
+#lopPick small{display:block;white-space:normal!important;font-size:11px;color:var(--muted);padding:0!important}
 .msg{font-size:12px;color:var(--muted);min-height:1.2em}
 .msg.err{color:var(--s-red)}
 #info{border:1px solid var(--line);border-radius:8px;padding:9px 10px;display:flex;flex-direction:column;gap:6px;background:var(--bg)}
@@ -720,7 +746,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 .xr input{flex:1;min-width:0}
 .xdel{flex:none;width:30px;height:30px;border:0;border-radius:50%;background:transparent;color:var(--muted);font-size:20px;line-height:1;cursor:pointer}
 .xdel:hover{background:var(--bg);color:var(--fg)}
-.nm-ic{width:26px;height:26px;border-radius:50%;background:var(--s-red);color:#fff;border:2px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.5);font:700 13px/22px var(--mono,monospace);text-align:center}
+.nm-ic{width:22px;height:22px;border-radius:50% 50% 50% 0;background:var(--s-red);color:#fff;border:2px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.5);font:700 12px/18px var(--mono,monospace);text-align:center}
 .legs{margin:6px 0 0;padding:0;list-style:none;font-size:12.5px;display:flex;flex-direction:column;gap:4px}
 .legs li{display:flex;gap:8px;align-items:baseline}
 .legs .n{flex:none;width:18px;height:18px;border-radius:50%;background:var(--s-red);color:#fff;font-size:11px;font-weight:700;text-align:center;line-height:18px}
@@ -909,9 +935,10 @@ button.ghost{border:1.5px solid var(--line);background:transparent}
       <label class="fc"><small>filter untuk occupancy</small><select id="fOcc" aria-label="Filter occupancy"><option value="">Semua Occupancy</option></select></label>
       <label class="fc"><small>filter untuk program</small><select id="fProg" aria-label="Filter program"><option value="">Semua program</option><option value="beta">ODP program BETA</option><option value="non">Bukan program BETA</option><option value="ni">ODP Non Intervened</option><option value="prio">ODP Prio Occ</option><option value="bp">ODP BETA + Prio Occ (keduanya)</option><option value="lop">ODP yang punya LOP</option></select></label>
       <label class="fc"><small>filter untuk site</small><select id="fSite" aria-label="Filter site"><option value="">Semua site</option><option value="hwa">Site ready Eznet Wireless (127)</option></select></label>
-      <label class="fc wide"><small>filter nama proyek LOP atau ID iHLD</small><input type="text" id="fLop" list="lopList" placeholder="ketik nama proyek atau ID iHLD" autocomplete="off"><datalist id="lopList"></datalist></label>
+      <label class="fc wide"><small>filter nama proyek LOP atau ID iHLD</small><input type="text" id="fLop" placeholder="ketik nama proyek atau ID iHLD" autocomplete="off"><datalist id="lopList"></datalist></label>
+      <div class="fc wide" id="lopBox"><small>pilih LOP (centang, bisa lebih dari satu)</small><div id="lopChips"></div><div id="lopOpts" hidden><label class="lopopt"><input type="checkbox" id="cOther" checked> Tampilkan ODP lain (di luar LOP terpilih)</label><div class="lopopt2"><span>Cek ODP lain dalam radius</span><select id="nearR"><option value="0">tidak dicek</option><option value="50">50 m</option><option value="100" selected>100 m</option><option value="200">200 m</option><option value="500">500 m</option><option value="1000">1 km</option></select></div><div id="lopNear" class="hint"></div></div><button type="button" class="lopbtn" id="lopToggle">Pilih LOP ▾</button><div id="lopPick" hidden></div></div>
       <label class="fc"><small>filter tipe desain</small><select id="fTipe" aria-label="Filter tipe desain"><option value="">Semua tipe desain</option><option value="g:PT2">PT2 (semua)</option><option value="g:PT3">PT3 (semua, termasuk Feeder)</option><option value="t:FEEDER-BRANCHING-AERIAL-DIST-AERIAL">FEEDER-BRANCHING-AERIAL-DIST-AERIAL</option><option value="t:FEEDER-STO-AERIAL-DIST-AERIAL">FEEDER-STO-AERIAL-DIST-AERIAL</option><option value="t:PT2-AERIAL">PT2-AERIAL</option><option value="t:PT3-AERIAL">PT3-AERIAL</option><option value="t:PT3-BRANCHING-AERIAL">PT3-BRANCHING-AERIAL</option></select></label>
-      <label class="fc wide"><small>filter untuk bulan golive</small><select id="fGol" aria-label="Filter bulan golive"><option value="">Semua bulan golive</option></select></label>
+      <label class="fc"><small>filter untuk bulan golive</small><select id="fGol" aria-label="Filter bulan golive"><option value="">Semua bulan golive</option></select></label>
     </div>
     <div class="legend" id="legend"></div>
   </div>
@@ -980,7 +1007,8 @@ function odpRows(o){
   if(L)L.forEach((x,i)=>{const s=L.length>1?' '+(i+1):'';r.push(['LOP'+s,esc(x[0])],['Tipe desain'+s,esc(x[1])],['ID iHLD'+s,esc(x[3])])});
   return r;
 }
-const lopOK=(n,fl,ft)=>{if(!fl&&!ft)return true;const e=LP[n];if(!e)return false;return e.some(x=>(!ft||(ft[0]==='g'?x[2]===ft.slice(2):x[1]===ft.slice(2)))&&(!fl||x[0].toLowerCase().includes(fl)||x[3].includes(fl)))};
+let lopSel=[],ringLayer=null;const lopCol={};
+const lopOK=(n,fl,ft)=>{if(!lopSel.length&&!fl&&!ft.length)return true;const e=LP[n];if(!e)return false;return e.some(x=>(!ft.length||ft.some(f=>f[0]==='g'?x[2]===f.slice(2):x[1]===f.slice(2)))&&(lopSel.length?lopSel.includes(x[0]):(!fl||x[0].toLowerCase().includes(fl)||x[3].includes(fl))))};
 const passProg=(n,f)=>!f||(f==='beta'?isBeta(n):f==='non'?!isBeta(n):f==='ni'?!!NI[n]:f==='prio'?!!PO[n]:f==='bp'?(isBeta(n)&&!!PO[n]):f==='lop'?!!LP[n]:true);
 const fmtD=s=>{if(!s)return '-';const a=s.split('-');return +a[2]+' '+BLN[+a[1]-1]+' '+a[0]};
 function odpMarker(o){
@@ -1021,16 +1049,81 @@ function buildSites(){
 let siteCount=SITE.length;
 let odpLayer=null,odpCount=0;
 function clusterIcon(c){const n=c.getChildCount();const d=n<100?30:n<1000?38:46;return L.divIcon({html:`<div class="cl" style="width:${d}px;height:${d}px">${n}</div>`,className:'',iconSize:[d,d]})}
+const LPC=['#8e44ad','#00a8cc','#e91e8c','#8d5524','#1a3a8f','#ff6d00','#546e7a','#b39ddb'];
+const lopNames=[...new Set(Object.values(LP).flat().map(x=>x[0]))].sort();
+const lopCnt={},lopIh={};Object.entries(LP).forEach(([n,v])=>{new Set(v.map(x=>x[0])).forEach(p=>lopCnt[p]=(lopCnt[p]||0)+1);v.forEach(x=>{(lopIh[x[0]]=lopIh[x[0]]||new Set()).add(x[3])})});
+let lopOpen=false;
+function renderLop(withList){
+  const ch=$('lopChips');ch.innerHTML='';
+  lopSel.forEach(p=>{const d=document.createElement('span');d.className='lchip';d.style.borderColor=lopCol[p];d.innerHTML=`<i style="border-color:${lopCol[p]}"></i><span>${esc(p)}</span><b data-p="${esc(p)}" title="Hapus">×</b>`;ch.appendChild(d)});
+  $('lopOpts').hidden=!lopSel.length;
+  $('lopToggle').textContent=(lopSel.length?lopSel.length+' LOP dipilih':'Pilih LOP')+(lopOpen?' ▴':' ▾');
+  const box=$('lopPick');box.hidden=!lopOpen;if(!lopOpen||!withList)return;
+  const q=$('fLop').value.trim().toLowerCase();
+  const items=lopNames.filter(p=>!q||p.toLowerCase().includes(q)||[...lopIh[p]].some(i=>i.includes(q)));
+  const top=box.scrollTop;
+  box.innerHTML=items.slice(0,150).map(p=>`<label><input type="checkbox" data-p="${esc(p)}" ${lopSel.includes(p)?'checked':''}><span>${esc(p)}<small>${lopCnt[p]} ODP · iHLD ${[...lopIh[p]].slice(0,3).join(', ')}</small></span></label>`).join('')+(items.length>150?'<div class="hint" style="padding:6px">Menampilkan 150 dari '+items.length+'. Ketik di kolom filter untuk mempersempit.</div>':'')||'<div class="hint" style="padding:6px">Tidak ada LOP yang cocok.</div>';
+  box.scrollTop=top;
+}
+function toggleLop(p,on){
+  if(on&&!lopSel.includes(p)){lopCol[p]=LPC.find(c=>!lopSel.some(q=>lopCol[q]===c))||LPC[lopSel.length%LPC.length];lopSel.push(p)}
+  if(!on)lopSel=lopSel.filter(q=>q!==p);
+  renderLop(false);rebuild();
+}
+$('lopToggle').onclick=()=>{lopOpen=!lopOpen;renderLop(true)};
+$('lopPick').onchange=e=>{const p=e.target.dataset&&e.target.dataset.p;if(p!=null)toggleLop(p,e.target.checked)};
+$('lopChips').onclick=e=>{const p=e.target.dataset&&e.target.dataset.p;if(p!=null){toggleLop(p,false);if(lopOpen)renderLop(true)}};
+$('fLop').addEventListener('input',()=>{if(lopOpen)renderLop(true)});
+const MS={};const getV=id=>MS[id]?[...MS[id]]:[];
+const passAll=(o,fs,fo,fp,fg)=>(!fs.length||fs.includes(o[7]))&&(!fo.length||fo.includes(o[6]))&&(!fp.length||fp.some(f=>passProg(o[0],f)))&&(!fg.length||fg.some(g=>passGol(o,g)));
+function multi(id){
+  const s=$(id);MS[id]=new Set();
+  const lab=s.closest('label');const d=document.createElement('div');d.className=lab.className;while(lab.firstChild)d.appendChild(lab.firstChild);lab.replaceWith(d);
+  s.style.display='none';
+  const ph=s.options[0].text;
+  const btn=document.createElement('button');btn.type='button';btn.className='msbtn';btn.innerHTML='<span></span><span>▾</span>';
+  const pn=document.createElement('div');pn.className='mspanel';pn.hidden=true;
+  d.appendChild(btn);d.appendChild(pn);
+  const txt=()=>{const v=[...MS[id]];btn.firstChild.textContent=!v.length?ph:v.length===1?[...s.options].find(o=>o.value===v[0]).text:v.length+' dipilih';btn.classList.toggle('on',v.length>0)};
+  const draw=()=>{
+    let h='<button type="button" class="clr">Kosongkan pilihan</button>';
+    const add=o=>{h+=`<label><input type="checkbox" value="${esc(o.value)}" ${MS[id].has(o.value)?'checked':''}><span>${esc(o.text)}</span></label>`};
+    [...s.children].forEach(c=>{if(c.tagName==='OPTGROUP'){h+=`<div class="gh">${esc(c.label)}</div>`;[...c.children].forEach(add)}else if(c.value!=='')add(c)});
+    pn.innerHTML=h;
+  };
+  btn.onclick=()=>{const open=pn.hidden;document.querySelectorAll('.mspanel').forEach(x=>x.hidden=true);if(open){draw();pn.hidden=false}};
+  pn.onchange=e=>{const v=e.target.value;e.target.checked?MS[id].add(v):MS[id].delete(v);txt();s.dispatchEvent(new Event('change'))};
+  pn.onclick=e=>{if(e.target.classList.contains('clr')){MS[id].clear();txt();draw();s.dispatchEvent(new Event('change'))}};
+  txt();
+}
+['fSto','fOcc','fProg','fGol','fTipe'].forEach(multi);
+function lopNear(base,lopList){
+  const R=+$('nearR').value,box=$('lopNear');
+  if(!R||!lopList.length){box.innerHTML='';return{list:[]}}
+  const inL=new Set(lopList.map(o=>o[0])),k=111320,cs=Math.cos(10.2*Math.PI/180),R2=R*R;
+  const qs=lopList.map(q=>[q[2]*k*cs,q[1]*k]);const res=[];
+  base.forEach(o=>{if(inL.has(o[0]))return;const x=o[2]*k*cs,y=o[1]*k;for(const q of qs){const dx=q[0]-x,dy=q[1]-y;if(dx*dx+dy*dy<=R2){res.push(o);return}}});
+  const lbl=R>=1000?'1 km':R+' m';
+  if(!res.length){box.textContent='Tidak ada ODP lain dalam radius '+lbl+' dari ODP LOP terpilih.';return{list:res}}
+  const c={};res.forEach(o=>c[o[6]]=(c[o[6]]||0)+1);
+  const lop2=res.filter(o=>LP[o[0]]).length;
+  box.innerHTML=`<b>${res.length.toLocaleString('id-ID')} ODP lain</b> dalam radius ${lbl} dari ODP LOP terpilih (cincin abu putus-putus):`+occs.filter(s=>c[s]).map(s=>`<i class="dot" style="background:${SCOL[s]}"></i>${s} ${c[s]}`).join('')+`<br>${lop2} di antaranya punya LOP lain, ${res.length-lop2} tanpa LOP.`;
+  return{list:res};
+}
+$('cOther').onchange=rebuild;$('nearR').onchange=rebuild;
 function rebuild(){
   if(odpLayer)map.removeLayer(odpLayer);
-  const fs=$('fSto').value,fo=$('fOcc').value;
-  const fp=$('fProg').value;
-  const fg=$('fGol').value;
-  const fl=$('fLop').value.trim().toLowerCase(),ft=$('fTipe').value;
-  const list=ODP.filter(o=>(!fs||o[7]===fs)&&(!fo||o[6]===fo)&&passProg(o[0],fp)&&passGol(o,fg)&&lopOK(o[0],fl,ft));
+  const [fs,fo,fp,fg,ft]=['fSto','fOcc','fProg','fGol','fTipe'].map(getV);
+  const fl=$('fLop').value.trim().toLowerCase();
+  const base=ODP.filter(o=>passAll(o,fs,fo,fp,fg));
+  const lopList=base.filter(o=>lopOK(o[0],fl,ft));
+  const list=(lopSel.length&&$('cOther').checked)?base:lopList;
   odpLayer=$('cClu').checked?L.markerClusterGroup({chunkedLoading:true,iconCreateFunction:clusterIcon,showCoverageOnHover:false,maxClusterRadius:50,disableClusteringAtZoom:17}):L.layerGroup();
   const ms=list.map(odpMarker);
   odpLayer.addLayers?odpLayer.addLayers(ms):ms.forEach(m=>odpLayer.addLayer(m));
+  if(ringLayer){map.removeLayer(ringLayer);ringLayer=null}
+  const nb=lopSel.length?lopNear(base,lopList):{list:[]};
+  if(lopSel.length&&!$('cClu').checked){ringLayer=L.layerGroup();lopList.forEach(o=>{const e=LP[o[0]]||[];lopSel.filter(p=>e.some(x=>x[0]===p)).forEach((p,k)=>L.circleMarker([o[1],o[2]],{radius:11+k*4,weight:3,color:lopCol[p],fill:false,opacity:.95,interactive:false}).addTo(ringLayer))});if($('cOther').checked)nb.list.forEach(o=>L.circleMarker([o[1],o[2]],{radius:9,weight:2,color:'#37474f',dashArray:'3 4',fill:false,opacity:.9,interactive:false}).addTo(ringLayer));if($('cOdp').checked)ringLayer.addTo(map)}
   if($('cOdp').checked)odpLayer.addTo(map);
   odpCount=list.length;$('count').textContent=`${list.length.toLocaleString('id-ID')} ODP · ${siteCount} site`;
 }
@@ -1039,8 +1132,8 @@ $('cAir').onchange=()=>{if(line){$('cAir').checked?line.addTo(map):map.removeLay
 $('cRoad').onchange=()=>{if(roadLine){$('cRoad').checked?roadLine.addTo(map):map.removeLayer(roadLine)}};
 $('fSite').onchange=()=>{buildSites();$('count').textContent=`${odpCount.toLocaleString('id-ID')} ODP · ${siteCount} site`};
 ['fSto','fOcc','cClu','fProg','fGol','fTipe'].forEach(i=>$(i).onchange=rebuild);
-(()=>{const dl=$('lopList');Object.values(LP).flat().map(x=>x[0]).filter((v,i,a)=>a.indexOf(v)===i).sort().forEach(v=>{const o=document.createElement('option');o.value=v;dl.appendChild(o)});let tm;$('fLop').addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(rebuild,350)});$('fLop').addEventListener('change',rebuild)})();
-$('cOdp').onchange=()=>$('cOdp').checked?odpLayer.addTo(map):map.removeLayer(odpLayer);
+(()=>{const dl=$('lopList');Object.values(LP).flat().map(x=>x[0]).filter((v,i,a)=>a.indexOf(v)===i).sort().forEach(v=>{const o=document.createElement('option');o.value=v;dl.appendChild(o)});let tm;$('fLop').addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(()=>{if(!lopSel.length)rebuild()},350)});$('fLop').addEventListener('change',()=>{if(!lopSel.length)rebuild()})})();
+$('cOdp').onchange=()=>{$('cOdp').checked?odpLayer.addTo(map):map.removeLayer(odpLayer);if(ringLayer)$('cOdp').checked?ringLayer.addTo(map):map.removeLayer(ringLayer)};
 $('cSite').onchange=()=>$('cSite').checked?siteLayer.addTo(map):map.removeLayer(siteLayer);
 function lab(){map.getContainer().classList.toggle('nolabel',map.getZoom()<12)}
 map.on('zoomend',lab);lab();
@@ -1100,7 +1193,7 @@ function syncMarkers(){
   }else if(startM){map.removeLayer(startM);startM=null}
   tgMs.forEach(m=>map.removeLayer(m));tgMs=[];
   ordered.forEach((s,i)=>{
-    const ic=ordered.length>1?L.divIcon({className:'',html:`<div class="nm-ic">${i+1}</div>`,iconSize:[26,26],iconAnchor:[13,13]}):tgIcon;
+    const ic=ordered.length>1?L.divIcon({className:'',html:`<div class="nm-ic">${i+1}</div>`,iconSize:[22,22],iconAnchor:[-2,25]}):tgIcon;
     tgMs.push(L.marker(s.pt,{icon:ic,zIndexOffset:1900}).bindTooltip(ordered.length>1?(i+1)+'. '+s.label:'Tujuan').addTo(map));
   });
   $('useMe').classList.toggle('on',startMode==='gps');
@@ -1210,9 +1303,9 @@ async function roadRoute(fit){
 function nearest(ref){
   const ul=$('near');
   if(!ref){ul.innerHTML='<li class="hint">Isi tujuan atau aktifkan GPS.</li>';return}
-  const fs=$('fSto').value,fo=$('fOcc').value,fp=$('fProg').value,fg=$('fGol').value,fl=$('fLop').value.trim().toLowerCase(),ft=$('fTipe').value;
+  const [fs,fo,fp,fg,ft]=['fSto','fOcc','fProg','fGol','fTipe'].map(getV),fl=$('fLop').value.trim().toLowerCase();
   const arr=[];
-  for(const o of ODP){if((fs&&o[7]!==fs)||(fo&&o[6]!==fo)||!passProg(o[0],fp)||!passGol(o,fg)||!lopOK(o[0],fl,ft))continue;const d=km(ref,[o[1],o[2]]);if(arr.length<5||d<arr[arr.length-1].d){arr.push({o,d});arr.sort((a,b)=>a.d-b.d);if(arr.length>5)arr.pop()}}
+  for(const o of ODP){if(!passAll(o,fs,fo,fp,fg)||(!(lopSel.length&&$('cOther').checked)&&!lopOK(o[0],fl,ft)))continue;const d=km(ref,[o[1],o[2]]);if(arr.length<5||d<arr[arr.length-1].d){arr.push({o,d});arr.sort((a,b)=>a.d-b.d);if(arr.length>5)arr.pop()}}
   ul.innerHTML='';
   arr.forEach(({o,d})=>{const li=document.createElement('li');li.innerHTML=`<span><i class="dot" style="background:${SCOL[o[6]]||'#888'}"></i>${o[0]}${isBeta(o[0])?' <b>BETA</b>':''}${NI[o[0]]?' <b>NI</b>':''}${PO[o[0]]?' <b>PRIO</b>':''}</span><span class="d">${fmt(d)}</span>`;
     li.onclick=()=>{map.setView([o[1],o[2]],18);L.popup().setLatLng([o[1],o[2]]).setContent(popup({name:o[0],lat:o[1],lon:o[2],beta:isBeta(o[0]),rows:odpRows(o)})).openOn(map)};ul.appendChild(li)});
@@ -1262,7 +1355,7 @@ function commit(w){
   if(w==='a'&&startMode==='gps'&&v===GPSLBL)return;
   const r=resolveQuery(v);
   if(r.err){say(r.err,true);return}
-  if(r.lop){const fl=v.toLowerCase();if(ODP.some(o=>lopOK(o[0],fl,''))){$('fLop').value=v;rebuild();say(r.lop+' ODP cocok dengan LOP ini. Filter nama proyek diaktifkan, hapus isiannya untuk menampilkan semua.')}}
+  if(r.lop){if(lopSel.length){lopSel=[];renderLop(true)}const fl=v.toLowerCase();if(ODP.some(o=>lopOK(o[0],fl,''))){$('fLop').value=v;rebuild();say(r.lop+' ODP cocok dengan LOP ini. Filter nama proyek diaktifkan, hapus isiannya untuk menampilkan semua.')}}
   else if(r.n>1)say(r.n+' hasil cocok, memakai yang pertama. Tulis nama lebih lengkap untuk memilih yang lain.');
   if(w==='a')setStart(r.pt,r.label,'manual',true);else setTarget(r.pt,r.label,true);
 }
