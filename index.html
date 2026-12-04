@@ -711,6 +711,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 .hint{font-size:12px;color:var(--muted);line-height:1.4;margin:0}
 .pk{position:relative}
 .pkw{position:relative}
+.oc{display:inline-flex;align-items:center;gap:3px;margin-left:7px;font-size:11px;white-space:nowrap}.oc i,.lchip .oc i{width:8px!important;height:8px!important;border:0!important;border-radius:50%;display:inline-block;flex:none}.lchip em{font-style:normal;font-size:11px;color:var(--muted)}
 .pkin{width:100%;box-sizing:border-box;border-radius:12px;padding:10px 12px}
 .pkp{position:absolute;left:0;right:0;top:100%;z-index:60;max-height:240px;overflow:auto;border:1.5px solid var(--line);border-radius:12px;padding:4px;background:var(--bg);box-shadow:0 10px 28px rgba(0,0,0,.28);margin-top:4px}
 .pkp[hidden]{display:none}
@@ -1199,6 +1200,10 @@ function wilOK(n){
 }
 const pkCnt={kec:{},kel:{}};
 WIL.o.forEach((v,i)=>{if(v<0)return;const m=i%2?'kel':'kec';pkCnt[m][v]=(pkCnt[m][v]||0)+1});
+const pkOcc={kec:{},kel:{}};
+WIL.o.forEach((v,i)=>{if(v<0)return;const m=i%2?'kel':'kec',oc=ODP[i>>1][6]||'-',t=pkOcc[m][v]||(pkOcc[m][v]={});t[oc]=(t[oc]||0)+1});
+const PKOCC=['GREEN','YELLOW','RED','BLACK','ANOMALY'];
+const pkOccTxt=(m,i)=>{const t=pkOcc[m][i]||{};return PKOCC.filter(k=>t[k]).map(k=>`<span class="oc"><i style="background:${SCOL[k]}"></i>${t[k]}</span>`).join('')};
 function pkItems(id){
   const sk=new Set(getV('fKab'));
   if(id==='kec')return KECL.map((c,i)=>({i,l:c[0],s:KABL[c[1]],c:pkCnt.kec[i]||0})).filter(x=>!sk.size||sk.has(x.s));
@@ -1208,11 +1213,11 @@ function pkItems(id){
 function pkRender(id,withList){
   const host=$('pk_'+id),st=PK[id],ch=host.querySelector('.pkc'),box=host.querySelector('.pkp');
   const names=id==='kec'?KECL.map(c=>c[0]):KELL.map(c=>c[0]);
-  ch.innerHTML=[...st.sel].map(i=>`<span class="lchip"><span>${esc(names[i])}</span><b data-i="${i}" title="Hapus">×</b></span>`).join('');
+  ch.innerHTML=[...st.sel].map(i=>`<span class="lchip"><span>${esc(names[i])} <em>${pkCnt[id][i]||0} ODP</em> ${pkOccTxt(id,i)}</span><b data-i="${i}" title="Hapus">×</b></span>`).join('');
   box.hidden=!st.open;if(!st.open||!withList)return;
   const q=pkTxt(id),top=box.scrollTop;
   const items=pkItems(id).filter(x=>!q||x.l.toLowerCase().includes(q)).sort((a,b)=>(st.sel.has(b.i)-st.sel.has(a.i))||a.l.localeCompare(b.l));
-  box.innerHTML='<button type="button" class="clr" data-close="1">Tutup daftar</button>'+items.slice(0,150).map(x=>`<label><input type="checkbox" data-i="${x.i}" ${st.sel.has(x.i)?'checked':''}><span>${esc(x.l)}<small>${esc(x.s)} · ${x.c} ODP</small></span></label>`).join('')+(items.length>150?`<div class="hint" style="padding:6px">Menampilkan 150 dari ${items.length}. Ketik untuk mempersempit.</div>`:'')||'<div class="hint" style="padding:6px">Tidak ada yang cocok.</div>';
+  box.innerHTML='<button type="button" class="clr" data-close="1">Tutup daftar</button>'+items.slice(0,150).map(x=>`<label><input type="checkbox" data-i="${x.i}" ${st.sel.has(x.i)?'checked':''}><span>${esc(x.l)}<small>${esc(x.s)} · ${x.c} ODP ${pkOccTxt(id,x.i)}</small></span></label>`).join('')+(items.length>150?`<div class="hint" style="padding:6px">Menampilkan 150 dari ${items.length}. Ketik untuk mempersempit.</div>`:'')||'<div class="hint" style="padding:6px">Tidak ada yang cocok.</div>';
   box.scrollTop=top;
 }
 function pkClose(except){['kec','kel'].forEach(id=>{if(id!==except&&PK[id].open){PK[id].open=false;pkRender(id,true)}})}
@@ -1373,7 +1378,7 @@ function renderLegs(){
     ol.appendChild(li);prev=s.pt;
   });
 }
-function covPad(){const e=$('ctrl'),c=e.getBoundingClientRect(),W=innerWidth,H=innerHeight;if(c.height<5||getComputedStyle(e).display==='none')return{b:0,l:0};if(c.top>H*.25&&c.width>W*.6)return{b:Math.round(H-c.top),l:0};return{b:0,l:c.right>W*.6?0:Math.round(c.right)}}
+function covPad(){const e=$('ctrl'),c=e.getBoundingClientRect(),W=innerWidth,H=innerHeight;if(c.height<5||getComputedStyle(e).display==='none')return{b:0,l:0};if(c.top>H*.25)return{b:Math.round(H-c.top),l:0};return{b:0,l:c.right>W*.6?0:Math.round(c.right)}}
 function setViewVis(ll,z){const p=covPad(),sz=map.getSize(),tx=p.l+(sz.x-p.l)/2,ty=(sz.y-p.b)/2;const c=map.project(ll,z).subtract([tx-sz.x/2,ty-sz.y/2]);map.setView(map.unproject(c,z),z)}
 function refresh(fit){
   ordered=orderStops();
