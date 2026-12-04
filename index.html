@@ -1263,6 +1263,7 @@ function rebuild(){
   if(lopSel.length&&!$('cClu').checked){ringLayer=L.layerGroup();lopList.forEach(o=>{const e=LP[o[0]]||[];lopSel.filter(p=>e.some(x=>x[0]===p)).forEach((p,k)=>L.circleMarker([o[1],o[2]],{radius:11+k*4,weight:3,color:lopCol[p],fill:false,opacity:.95,interactive:false}).addTo(ringLayer))});if($('cOther').checked)nb.list.forEach(o=>L.circleMarker([o[1],o[2]],{radius:9,weight:2,color:'#37474f',dashArray:'3 4',fill:false,opacity:.9,interactive:false}).addTo(ringLayer));if($('cOdp').checked)ringLayer.addTo(map)}
   if($('cOdp').checked)odpLayer.addTo(map);
   odpCount=list.length;$('count').textContent=`${list.length.toLocaleString('id-ID')} ODP · ${siteCount} site`;
+  {const cn={};list.forEach(o=>{cn[o[6]]=(cn[o[6]]||0)+1});$('legend').innerHTML=occs.map(s=>`<span><i class="dot" style="background:${SCOL[s]}"></i>${s} · ${(cn[s]||0).toLocaleString('id-ID')}</span>`).join('')}
 }
 buildSites();rebuild();if($('cSite').checked)siteLayer.addTo(map);
 $('cAir').onchange=()=>{if(line){$('cAir').checked?line.addTo(map):map.removeLayer(line)}};
