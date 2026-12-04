@@ -711,6 +711,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 .hint{font-size:12px;color:var(--muted);line-height:1.4;margin:0}
 .pk{position:relative}
 .pkw{position:relative}
+.pkin{width:100%;box-sizing:border-box;border-radius:12px;padding:10px 12px}
 .pkp{position:absolute;left:0;right:0;top:100%;z-index:60;max-height:240px;overflow:auto;border:1.5px solid var(--line);border-radius:12px;padding:4px;background:var(--bg);box-shadow:0 10px 28px rgba(0,0,0,.28);margin-top:4px}
 .pkp[hidden]{display:none}
 .pkp label{display:flex;gap:9px;align-items:flex-start;padding:7px 6px;font-size:13px;line-height:1.3;border-radius:8px;cursor:pointer}
@@ -1238,7 +1239,7 @@ function mkPick(id,label,ph){
 mkPick('kec','filter kecamatan: ketik nama, lalu centang','ketik nama kecamatan');
 mkPick('kel','filter kelurahan / desa: ketik nama, lalu centang','ketik nama kelurahan atau desa');
 $('fKab').addEventListener('change',()=>{pkRender('kec',true);pkRender('kel',true);setTimeout(fitWil,0)});
-document.addEventListener('pointerdown',e=>{if(!e.target.closest('.pk'))pkClose()},true);
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('.pkp,.pkin'))pkClose()},true);
 refreshWS();
 function rebuild(){
   if(odpLayer)map.removeLayer(odpLayer);
