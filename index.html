@@ -1372,6 +1372,8 @@ function renderLegs(){
     ol.appendChild(li);prev=s.pt;
   });
 }
+function covPad(){const e=$('ctrl'),c=e.getBoundingClientRect(),W=innerWidth,H=innerHeight;if(c.height<5||getComputedStyle(e).display==='none')return{b:0,l:0};if(c.top>H*.25&&c.width>W*.6)return{b:Math.round(H-c.top),l:0};return{b:0,l:c.right>W*.6?0:Math.round(c.right)}}
+function setViewVis(ll,z){const p=covPad(),sz=map.getSize(),tx=p.l+(sz.x-p.l)/2,ty=(sz.y-p.b)/2;const c=map.project(ll,z).subtract([tx-sz.x/2,ty-sz.y/2]);map.setView(map.unproject(c,z),z)}
 function refresh(fit){
   ordered=orderStops();
   syncMarkers();
@@ -1379,8 +1381,8 @@ function refresh(fit){
   const ref=ordered.length?ordered[0].pt:start;
   if(fit){
     const pts=(start?[start]:[]).concat(ordered.map(s=>s.pt));
-    if(pts.length>1)map.fitBounds(L.latLngBounds(pts).pad(.3));
-    else if(pts.length)map.setView(pts[0],Math.max(map.getZoom(),15));
+    const cp=covPad();if(pts.length>1)map.fitBounds(L.latLngBounds(pts).pad(.3),{paddingTopLeft:[cp.l,0],paddingBottomRight:[0,cp.b]});
+    else if(pts.length)setViewVis(pts[0],Math.max(map.getZoom(),15));
   }
   if(ordered.length){
     const n=ordered.length,last=ordered[n-1];
@@ -1420,7 +1422,7 @@ async function roadRoute(fit){
     if(j.code!=='Ok'||!j.routes||!j.routes.length)throw new Error(j.code||'noroute');
     const rt=j.routes[0];
     roadLine=L.geoJSON(rt.geometry,{style:{color:'#f08c00',weight:5,opacity:.9},interactive:false});if($('cRoad').checked)roadLine.addTo(map);
-    if(fit||newTarget&&startMode!=='gps')map.fitBounds(roadLine.getBounds().pad(.15));
+    if(fit||newTarget&&startMode!=='gps'){const cp=covPad();map.fitBounds(roadLine.getBounds().pad(.15),{paddingTopLeft:[cp.l,0],paddingBottomRight:[0,cp.b]})}
     roadLegs=(rt.legs||[]).map(l=>l.distance/1000);
     box.innerHTML=`<span class="sw"></span><b>${fmt(rt.distance/1000)}</b> lewat jalan${ordered.length>1?' (total)':''} · ±${fmtMin(rt.duration)} naik kendaraan`;
     renderLegs();
@@ -1473,7 +1475,7 @@ function autoLocate(){
   autoWatch=navigator.geolocation.watchPosition(p=>{
     gps=[p.coords.latitude,p.coords.longitude];
     showMe();
-    if(autoFirst){autoFirst=false;if(inRegion(gps)&&!start&&!target)map.setView(gps,Math.max(map.getZoom(),15))}
+    if(autoFirst){autoFirst=false;if(inRegion(gps)&&!start&&!target)setViewVis(gps,Math.max(map.getZoom(),15))}
   },()=>{},{enableHighAccuracy:true,maximumAge:5000,timeout:20000});
 }
 if(navigator.geolocation)setTimeout(autoLocate,500)
