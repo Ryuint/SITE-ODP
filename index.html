@@ -711,6 +711,29 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 .hint{font-size:12px;color:var(--muted);line-height:1.4;margin:0}
 .pk{position:relative}
 .pkw{position:relative}
+.lsw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.lrek{font-size:12px;line-height:1.6;border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.lrek b{color:var(--fg)}.lrek .sub{padding-left:14px;color:var(--muted)}
+#lLists details{margin-top:6px;font-size:12px}#lLists summary{cursor:pointer;font-weight:600;padding:4px 0}
+#lLists ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+#lLists li{display:flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:6px 8px}
+#lLists li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#lLists button,.klist button{border:0;background:transparent;color:var(--accent);font:inherit;font-weight:600;cursor:pointer;padding:2px 4px}
+.klist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.klist li{border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:12px}
+.klist .kh{display:flex;gap:6px;align-items:center}.klist .kh b{flex:1;min-width:0;word-break:break-word}
+.klist .km{color:var(--muted);margin-top:4px;line-height:1.5}
+.klist li.off{opacity:.55}
+.klbl{white-space:nowrap;font:700 11px Poppins,sans-serif;color:#fff;padding:2px 7px;border-radius:7px;box-shadow:0 1px 3px rgba(0,0,0,.4);transform:translate(-50%,-100%);display:inline-block}
+.kic{position:relative}.kic svg{display:block}
+.kic span{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:1px;font:700 10px Poppins,sans-serif;color:#fff;text-shadow:0 0 2px #000,0 0 2px #000,0 0 3px #000;white-space:nowrap;pointer-events:none}
+.kring{position:absolute;left:-14px;top:-14px;width:28px;height:28px;border-radius:50%;border:3px solid;box-shadow:0 0 0 1.5px #fff;box-sizing:border-box}
+.kring-t{position:absolute;left:14px;top:-22px;white-space:nowrap;font:700 10px Poppins,sans-serif;color:#fff;padding:1px 6px;border-radius:6px;box-shadow:0 1px 3px rgba(0,0,0,.4)}
+.kty{font-size:11px;margin-top:8px;color:#555}.pop .kacts{margin-top:4px}.pop .kacts button{flex:1 1 28%;padding:5px 4px}.pop button[disabled]{opacity:1;cursor:default}
+.klist .ked{font-style:normal;font-size:10px;font-weight:700;background:#ff9100;color:#fff;border-radius:6px;padding:1px 6px;flex:none}
+.klist .kcm{margin-top:6px;padding:6px 8px;border-radius:8px;background:rgba(127,127,127,.12);line-height:1.5}
+.klist select{font:inherit;font-size:11px;max-width:140px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--fg);padding:2px 4px}
+
 #dtool{left:366px;top:max(12px,env(safe-area-inset-top,0px));padding:8px;max-width:calc(100% - 440px);font-size:12px}
 @media (max-width:620px){#dtool{left:max(12px,env(safe-area-inset-left,0px));max-width:calc(100% - 84px)}}
 .dt-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
@@ -931,6 +954,7 @@ button.ghost{border:1.5px solid var(--line);background:transparent}
   <button id="bSat" title="Satelit" aria-label="Satelit">SAT</button>
   <button id="bDep" title="Mode deployment" aria-label="Mode deployment">DEP</button>
   <button id="bFit" title="Lihat semua" aria-label="Lihat semua">ALL</button>
+  <button id="bLop" title="LOP dari Google Drive" aria-label="LOP dari Google Drive">LOP</button>
 </div>
 
 <section id="ctrl" class="panel" aria-label="Kontrol peta">
@@ -939,6 +963,16 @@ button.ghost{border:1.5px solid var(--line);background:transparent}
     <button id="toggle" type="button" aria-expanded="true" aria-controls="body">Kecilkan</button>
   </header>
   <div id="body">
+    <div id="lopSec" hidden>
+      <label class="lbl">LOP dari Google Drive</label>
+      <div class="chk" style="margin-bottom:6px">
+        <label><input type="checkbox" id="lUsul" checked> <i class="lsw" style="background:#4fc3f7"></i>Usul</label>
+        <label><input type="checkbox" id="lVer" checked> <i class="lsw" style="background:#27ae60"></i>Verif</label>
+      </div>
+      <div class="lrek" id="lRek">Memuat…</div>
+      <div id="lLists"></div>
+      <button class="btn ghost" id="lRef" type="button" style="width:100%;margin-top:6px">Muat ulang dari Drive</button>
+    </div>
     <div id="depSec" hidden>
       <label class="lbl" for="dQ">Cari koordinat</label>
       <div class="row"><input type="text" id="dQ" placeholder="-10.1718, 123.6070" autocomplete="off" spellcheck="false" style="flex:1"><button class="btn" id="dGo" type="button">Cari</button></div>
@@ -957,6 +991,9 @@ button.ghost{border:1.5px solid var(--line);background:transparent}
         <input type="file" id="dFile" accept=".kml,.kmz,application/vnd.google-earth.kml+xml,application/vnd.google-earth.kmz" hidden>
       </div>
       <button class="btn ghost" id="dClr" type="button" style="width:100%;margin-top:6px">Hapus semua</button>
+      <label class="lbl" style="margin-top:12px">KML yang diimpor</label>
+      <p class="hint" style="margin:0 0 6px">Tidak ikut tombol Simpan KML di atas. Ketuk titik untuk ubah jenis (mis. TN jadi TE) atau hapus, lalu simpan lewat Simpan KML di kartunya. Tetap tersimpan di browser ini sampai dihapus.</p>
+      <ul class="klist" id="kList"></ul>
       <p class="hint" id="dHint">Data bangunan: Google Open Buildings v3 dan Microsoft Building Footprints (deteksi AI dari citra satelit). Kotak penuh = pasti (Google, keyakinan &ge;65%, atap &ge;15 m&sup2;), dipakai untuk hitungan utama. Kotak garis = kemungkinan (atap kecil atau hanya terdeteksi Microsoft). Masih bisa termasuk gudang, sekolah, atau kandang, dan bangunan yang lebih baru dari citra AI belum ada.</p>
     </div>
     <div>
@@ -1004,12 +1041,21 @@ button.ghost{border:1.5px solid var(--line);background:transparent}
         <label><input type="checkbox" id="cAir" checked> Garis udara</label>
         <label><input type="checkbox" id="cRoad" checked> Garis darat</label>
         <label class="depHide"><input type="checkbox" id="cLine" checked> Garis KML</label>
+        <label class="kTg depHide"><input type="checkbox" data-k="poly" checked> Polygon KML</label>
+        <label class="kTg depHide"><input type="checkbox" data-k="odp" checked> ODP usulan</label>
+        <label class="kTg depHide"><input type="checkbox" data-k="cat" checked> Catuan</label>
+        <label class="kTg depHide"><input type="checkbox" data-k="te" checked> TE</label>
+        <label class="kTg depHide"><input type="checkbox" data-k="tn" checked> TN</label>
+        <label class="kTg depHide"><input type="checkbox" data-k="cl" checked> CL</label>
+        <label class="kTg depHide"><input type="checkbox" data-k="slek" checked> SLEK</label>
+        <label class="kTg depHide"><input type="checkbox" data-k="hh" checked> Calang/HH</label>
+        <label class="kTg depHide"><input type="checkbox" data-k="kab" checked> Kabel AC-OF</label>
       </div>
     </div>
     <div class="fgrid">
       <label class="fc"><small>filter untuk STO</small><select id="fSto" aria-label="Filter STO"><option value="">Semua STO</option></select></label>
       <label class="fc"><small>filter untuk occupancy</small><select id="fOcc" aria-label="Filter occupancy"><option value="">Semua Occupancy</option></select></label>
-      <label class="fc"><small>filter untuk program</small><select id="fProg" aria-label="Filter program"><option value="">Semua program</option><option value="beta">ODP program BETA</option><option value="non">Bukan program BETA</option><option value="ni">ODP Non Intervened</option><option value="prio">ODP Prio Occ</option><option value="bp">ODP BETA + Prio Occ (keduanya)</option><option value="lop">ODP yang punya LOP</option></select></label>
+      <label class="fc" id="fProgL"><small>filter untuk program</small><select id="fProg" aria-label="Filter program"><option value="">Semua program</option><option value="beta">ODP program BETA</option><option value="non">Bukan program BETA</option><option value="ni">ODP Non Intervened</option><option value="prio">ODP Prio Occ</option><option value="bp">ODP BETA + Prio Occ (keduanya)</option><option value="lop">ODP yang punya LOP</option></select></label>
       <label class="fc"><small>filter untuk site</small><select id="fSite" aria-label="Filter site"><option value="">Semua site</option><option value="hwa">Site ready Eznet Wireless (127)</option></select></label>
       <label class="fc wide"><small>filter LOP: ketik nama atau ID iHLD, lalu centang</small><input type="text" id="fLop" placeholder="ketik nama proyek atau ID iHLD" autocomplete="off"><datalist id="lopList"></datalist></label>
       <div class="fc wide" id="lopBox"><div id="lopPick" hidden></div><div id="lopChips"></div><div id="lopOpts" hidden><label class="lopopt"><input type="checkbox" id="cOther" checked> Tampilkan ODP lain (di luar LOP terpilih)</label><div class="lopopt2"><span>Cek ODP lain dalam radius</span><select id="nearR"><option value="0">tidak dicek</option><option value="50">50 m</option><option value="100" selected>100 m</option><option value="200">200 m</option><option value="500">500 m</option><option value="1000">1 km</option></select></div><div id="lopNear" class="hint"></div></div></div>
@@ -1845,8 +1891,219 @@ $('dFile').onchange=async()=>{const f=$('dFile').files[0];$('dFile').value='';if
     st(np||nn||nl?`Impor ${f.name}: ${np} polygon, ${nl} garis, ${nn} placemark.`:`Tidak ada polygon/placemark di ${f.name}.`);setTimeout(()=>st(''),5000)}
   catch(err){st('Gagal membaca file. Pastikan formatnya .kml atau .kmz.')}};
 
+window.depAdd=(a,b,c)=>addItem(a,b,c,undefined,true);window.depRender=()=>{save();render()};window.depUnzip=unzipKml;
 restore();
 })();
+/* ===== KML: impor per file + LOP Drive (khusus mode DEP) ===== */
+(function(){
+const LOPURL='https://script.google.com/macros/s/AKfycbw7hyqkXHudpJqI8fmhWIMzmJyTK1hM27qjUOSu7m99qkwtY8aAXGlozCddg_ML1TGH/exec';
+const KCOL=['#ff9800','#e040fb','#ffeb3b','#00e5ff','#ff5252','#b2ff59','#ff80ab','#ffd180'];
+const CATN={poly:'polygon',odp:'ODP usulan',cat:'catuan',te:'TE',tn:'TN',cl:'CL',slek:'SLEK',hh:'calang/HH',kab:'kabel',lain:'titik lain'};
+const PT=['te','tn','odp','cl','slek','cat','hh'];
+const show={poly:1,odp:1,cat:1,te:1,tn:1,cl:1,slek:1,hh:1,kab:1,lain:1};
+const m2=(a,b)=>{const dx=(b[1]-a[1])*111320*Math.cos(a[0]*Math.PI/180),dy=(b[0]-a[0])*111320;return Math.sqrt(dx*dx+dy*dy)};
+const lenOf=P=>{let d=0;for(let i=1;i<P.length;i++)d+=m2(P[i-1],P[i]);return d};
+const fmtM=d=>d>=1000?(d/1000).toLocaleString('id-ID',{maximumFractionDigits:2})+' km':Math.round(d)+' m';
+let fid=1;
+
+/* ---------- ikon ---------- */
+const svgI=(w,h,b)=>`<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${b}</svg>`;
+const POLE=(c,o)=>`<path d="M7 21V3M2 4.5h10M3.5 8h7" stroke="${o}" stroke-width="4" stroke-linecap="round"/><path d="M7 21V3M2 4.5h10M3.5 8h7" stroke="${c}" stroke-width="2" stroke-linecap="round"/>`;
+const ICO={
+ te:svgI(14,22,POLE('#fff','#111')),
+ tn:svgI(14,22,POLE('#e53935','#fff')),
+ odp:svgI(20,20,'<path d="M10 1.5l2.6 5.5 6 .7-4.4 4.1 1.2 5.9L10 14.8l-5.4 2.9 1.2-5.9L1.4 7.7l6-.7z" fill="#fff" stroke="#263238" stroke-width="1.6" stroke-linejoin="round"/>'),
+ cat:svgI(18,16,'<path d="M9 1.5L17 14.5H1z" fill="#d50000" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/>'),
+ cl:svgI(16,16,'<rect x="2" y="2" width="12" height="12" rx="2" fill="#ff6d00" stroke="#fff" stroke-width="1.6"/><path d="M5 5l6 6M11 5l-6 6" stroke="#fff" stroke-width="1.6"/>'),
+ slek:svgI(18,18,'<circle cx="9" cy="9" r="7" fill="none" stroke="#fff" stroke-width="4"/><circle cx="9" cy="9" r="7" fill="none" stroke="#00897b" stroke-width="2"/><circle cx="9" cy="9" r="3.5" fill="none" stroke="#00897b" stroke-width="2"/>'),
+ lain:svgI(12,12,'<circle cx="6" cy="6" r="4" fill="#9e9e9e" stroke="#fff" stroke-width="1.5"/>')};
+const ISZ={te:[14,22,7,21],tn:[14,22,7,21],odp:[20,20,10,10],cat:[18,16,9,9],cl:[16,16,8,8],slek:[18,18,9,9],lain:[12,12,6,6]};
+const icon=(k,lbl)=>{const s=ISZ[k];return L.divIcon({className:'kic',html:ICO[k]+(lbl?`<span>${esc(lbl)}</span>`:''),iconSize:[s[0],s[1]],iconAnchor:[s[2],s[3]]})};
+const plbl=f=>f.k==='te'||f.k==='tn'?(f.nm&&f.nm.toUpperCase()!==f.k.toUpperCase()?f.nm:f.k.toUpperCase()):'';
+
+/* ---------- parser KML ---------- */
+function kcol(c){c=(c||'').trim();if(c.length!==8)return null;return '#'+c.slice(6,8)+c.slice(4,6)+c.slice(2,4)}
+function catOf(N,F){
+  if(/^TE\b/.test(N)||/(^|\/)TE$/.test(F))return 'te';
+  if(/^TN\b/.test(N)||/(^|\/)TN$/.test(F))return 'tn';
+  if(/SLE[KC]K?|SLACK/.test(N)||/SLE[KC]K?|SLACK/.test(F))return 'slek';
+  if(/(^|\/)(NEW )?(CL|JC)\b/.test(F)||/^(NEW[- ]?)?(SC|CL|JC)[- \/]/.test(N)||/CLOSURE/.test(N))return 'cl';
+  if(/CATUAN/.test(F)||/CATUAN|^ODC|^(NEW[- ]?)?(MINI )?(ODC|OLT)\b/.test(N))return 'cat';
+  if(/ODP/.test(N)||/(^|\/)ODP$/.test(F)||/(^|\/)PLACEMARK$/.test(F))return 'odp';
+  if(/(^|\/)(VALID\w*|HOUSEHOLD|HH|CALANG|DEMAND)(\/|$)/.test(F)||/^CALANG/.test(N)||/^\d+$/.test(N))return 'hh';
+  return 'lain'}
+function parseKml(txt){
+  const doc=new DOMParser().parseFromString(txt,'application/xml');if(doc.getElementsByTagName('parsererror').length&&!doc.getElementsByTagName('Placemark').length)throw new Error('xml');
+  const styles={},maps={};
+  [...doc.getElementsByTagName('Style')].forEach(s=>{const id=s.getAttribute('id');if(!id)return;const ls=s.getElementsByTagName('LineStyle')[0],ps=s.getElementsByTagName('PolyStyle')[0];
+    styles[id]={line:ls&&ls.getElementsByTagName('color')[0]?kcol(ls.getElementsByTagName('color')[0].textContent):null,poly:ps&&ps.getElementsByTagName('color')[0]?kcol(ps.getElementsByTagName('color')[0].textContent):null}});
+  [...doc.getElementsByTagName('StyleMap')].forEach(s=>{const id=s.getAttribute('id');[...s.getElementsByTagName('Pair')].forEach(p=>{const k=p.getElementsByTagName('key')[0];if(k&&k.textContent.trim()==='normal'){const u=p.getElementsByTagName('styleUrl')[0];if(u)maps[id]=u.textContent.trim().replace(/^#/,'')}})});
+  const sty=pm=>{const inl=[...pm.children].find(c=>c.tagName==='Style');if(inl){const ls=inl.getElementsByTagName('LineStyle')[0];if(ls&&ls.getElementsByTagName('color')[0])return {line:kcol(ls.getElementsByTagName('color')[0].textContent)}}
+    const u=[...pm.children].find(c=>c.tagName==='styleUrl');if(!u)return {};let id=u.textContent.trim().replace(/^#/,'');if(maps[id])id=maps[id];return styles[id]||{}};
+  const crd=el=>el.textContent.trim().split(/\s+/).map(s=>s.split(',').map(Number)).filter(a=>a.length>=2&&!isNaN(a[0])&&!isNaN(a[1])).map(a=>[a[1],a[0]]);
+  const dname=(doc.getElementsByTagName('Document')[0]||doc).getElementsByTagName('name')[0];
+  const out=[];
+  [...doc.getElementsByTagName('Placemark')].forEach(pm=>{
+    if([...pm.getElementsByTagName('Data')].some(d=>d.getAttribute('name')==='jenis'&&/ODP/.test(d.textContent)))return;
+    const nmE=[...pm.children].find(c=>c.tagName==='name'),nm=nmE?nmE.textContent.trim():'';
+    const dsE=[...pm.children].find(c=>c.tagName==='description'),ds=dsE?dsE.textContent.trim():'';
+    const fol=[];let p=pm.parentElement;while(p&&p.tagName!=='Document'&&p.tagName!=='kml'){if(p.tagName==='Folder'){const n=[...p.children].find(c=>c.tagName==='name');if(n)fol.unshift(n.textContent.trim().toUpperCase())}p=p.parentElement}
+    const F=fol.join('/'),N=nm.toUpperCase(),st=sty(pm);
+    [...pm.getElementsByTagName('Polygon')].forEach(pg=>{const ob=pg.getElementsByTagName('outerBoundaryIs')[0]||pg;const c=ob.getElementsByTagName('coordinates')[0];if(!c)return;let P=crd(c);
+      if(P.length>3&&P[0][0]===P[P.length-1][0]&&P[0][1]===P[P.length-1][1])P.pop();if(P.length>=3)out.push({id:fid++,k:'poly',P,nm,ds,c:st.line||st.poly})});
+    [...pm.getElementsByTagName('LineString')].forEach(ls=>{const c=ls.getElementsByTagName('coordinates')[0];if(!c)return;const P=crd(c);if(P.length>=2)out.push({id:fid++,k:'kab',P,nm,ds,c:st.line})});
+    [...pm.getElementsByTagName('Point')].forEach(pt=>{const c=pt.getElementsByTagName('coordinates')[0];if(!c)return;const P=crd(c);if(!P.length)return;
+      out.push({id:fid++,k:catOf(N,F),P:[P[0]],nm,ds})})});
+  return {name:dname?dname.textContent.trim():'',f:out}}
+
+/* ---------- set KML (impor manual / LOP) ---------- */
+const sets=[];let sq=1;const grp=L.layerGroup().addTo(map),cmpL=L.layerGroup().addTo(map);
+function cnt(s){const c={};s.f.forEach(f=>c[f.k]=(c[f.k]||0)+1);return c}
+function sumTxt(s){const c=cnt(s),kl=s.f.filter(f=>f.k==='kab').reduce((a,f)=>a+lenOf(f.P),0);
+  return ['odp','cat','te','tn','cl','slek','hh'].filter(k=>c[k]).map(k=>`${CATN[k]} <b>${c[k]}</b>`).concat(c.kab?[`kabel <b>${c.kab}</b> (${fmtM(kl)})`]:[]).concat(c.poly?[`polygon <b>${c.poly}</b>`]:[]).concat(c.lain?[`titik lain ${c.lain}`]:[]).join(' · ')||'kosong'}
+function popF(s,f){const st=s.kind==='usul'?'LOP Usul':s.kind==='verif'?'LOP Verif':'KML impor';
+  const extra=f.k==='kab'?`<tr><td>Panjang garis</td><td>${fmtM(lenOf(f.P))}</td></tr>`:f.P.length===1?`<tr><td>Koordinat</td><td style="font-family:monospace">${f.P[0][0].toFixed(6)}, ${f.P[0][1].toFixed(6)}</td></tr>`:'';
+  let ed='';
+  if(s.kind==='imp'){const pt=f.P.length===1&&f.k!=='poly'&&f.k!=='kab';
+    ed=(pt?`<div class="kty">Ubah jenis:</div><div class="acts kacts">${PT.map(k=>`<button type="button" class="${k===f.k?'':'g'}" data-ke="k" data-s="${s.id}" data-f="${f.id}" data-v="${k}"${k===f.k?' disabled':''}>${CATN[k].replace(' usulan','')}</button>`).join('')}</div>`:'')+
+      `<div class="acts"><button type="button" class="g" data-ke="del" data-s="${s.id}" data-f="${f.id}">Hapus ${f.k==='kab'?'garis':f.k==='poly'?'polygon':'titik'} ini</button></div>`}
+  else ed='<div class="hint" style="margin-top:6px">Untuk mengubah, tekan Edit pada daftar LOP.</div>';
+  return `<div class="pop"><button class="xclose" data-act="close">Tutup</button><h3>${esc(f.nm||CATN[f.k])}</h3><table><tr><td>Jenis</td><td>${CATN[f.k]}</td></tr><tr><td>Sumber</td><td>${st}: ${esc(s.name)}</td></tr>${extra}${f.ds?`<tr><td>Keterangan</td><td>${esc(f.ds).replace(/\n/g,'<br>')}</td></tr>`:''}</table>${f.k==='poly'?`<div class="hint" style="margin-top:6px">${sumTxt(s)}</div>`:''}${ed}</div>`}
+const Cull=L.LayerGroup.extend({initialize(){L.LayerGroup.prototype.initialize.call(this);this._all=[]},
+  push(l){this._all.push(l);if(this._map)this._u()},
+  onAdd(m){L.LayerGroup.prototype.onAdd.call(this,m);m.on('moveend',this._u,this);this._u()},
+  onRemove(m){m.off('moveend',this._u,this);this.clearLayers();L.LayerGroup.prototype.onRemove.call(this,m)},
+  _u(){const m=this._map;if(!m)return;if(m.getZoom()<13){this.clearLayers();return}const b=m.getBounds().pad(.3);this._all.forEach(l=>{const i=b.contains(l.getLatLng());if(i&&!this.hasLayer(l))this.addLayer(l);else if(!i&&this.hasLayer(l))this.removeLayer(l)})}});
+function unbuild(s){if(s.ly)Object.values(s.ly).forEach(l=>grp.removeLayer(l));if(s.lbl)grp.removeLayer(s.lbl)}
+function build(s){unbuild(s);s.ly={};Object.keys(show).forEach(k=>s.ly[k]=(k==='poly'||k==='kab'||k==='hh')?L.layerGroup():new Cull());
+  const pc=s.kind==='usul'?'#4fc3f7':s.kind==='verif'?'#27ae60':s.col;
+  s.f.forEach(f=>{let l;
+    if(f.k==='poly')l=L.polygon(f.P,{color:pc,weight:2.5,fillOpacity:.15});
+    else if(f.k==='kab')l=L.polyline(f.P,{color:f.c||'#2962ff',weight:3.5,opacity:.95});
+    else if(f.k==='hh')l=L.circleMarker(f.P[0],{radius:3.5,color:'#fff',weight:1,fillColor:'#00b8d4',fillOpacity:1});
+    else l=L.marker(f.P[0],{icon:icon(f.k,plbl(f)),keyboard:false});
+    l.on('click',ev=>{if($('map').classList.contains('drawing'))return;L.DomEvent.stop(ev);L.popup({offset:[0,f.P.length===1&&f.k!=='hh'?-10:0],autoPanPaddingTopLeft:[10,(()=>{const r=$('dtool').getBoundingClientRect();return r.height?Math.round(r.bottom+10):10})()],autoPanPaddingBottomRight:[10,((covPad().b)||0)+10]}).setLatLng(f.P.length===1?f.P[0]:ev.latlng).setContent(popF(s,f)).openOn(map)});
+    if(s.ly[f.k].push)s.ly[f.k].push(l);else s.ly[f.k].addLayer(l)});
+  const all=s.f.flatMap(f=>f.P);s.bb=all.length?L.latLngBounds(all):null;s.lbl=null;
+  if(s.bb){const polys=s.f.filter(f=>f.k==='poly');const top=polys.length?L.latLngBounds(polys.flatMap(f=>f.P)):s.bb;
+    s.lbl=L.marker([top.getNorth(),top.getCenter().lng],{interactive:false,keyboard:false,icon:L.divIcon({className:'',html:`<span class="klbl" style="background:${pc}">${esc(s.name)}</span>`,iconSize:[0,0]})})}}
+function apply(s){const d=!!window.DEPON,vis=d&&s.on&&(s.kind==='imp'||((s.kind==='usul'?lUs:lVe)&&lopOn));
+  Object.keys(s.ly).forEach(k=>{const v=vis&&show[k];if(v)grp.addLayer(s.ly[k]);else grp.removeLayer(s.ly[k])});
+  if(s.lbl){if(vis)grp.addLayer(s.lbl);else grp.removeLayer(s.lbl)}}
+const applyAll=()=>{sets.forEach(apply);if(window.DEPON&&cmp)cmpL.addTo(map);else map.removeLayer(cmpL)};
+document.querySelectorAll('.kTg input').forEach(c=>c.onchange=()=>{show[c.dataset.k]=c.checked?1:0;applyAll()});
+function zoomTo(s){if(!s.bb)return;const cp=covPad();map.fitBounds(s.bb,{maxZoom:18,paddingTopLeft:[(cp.l||0)+10,10],paddingBottomRight:[10,(cp.b||0)+10]})}
+function kMsg(t){const e=$('dtSt');if(!e)return;e.textContent=t;setTimeout(()=>{if(e.textContent===t)e.textContent=''},6000)}
+
+/* ---------- impor manual: simpan, edit, urung ---------- */
+const r7=v=>Math.round(v*1e7)/1e7;
+function saveImp(){try{localStorage.setItem('depKml',JSON.stringify(sets.filter(s=>s.kind==='imp').map(s=>({n:s.name,o:s.on,c:s.col,e:s.ed||0,f:s.f.map(f=>({k:f.k,P:f.P.map(p=>[r7(p[0]),r7(p[1])]),n:f.nm,d:f.ds,c:f.c}))}))))}catch(e){kMsg('Penyimpanan browser penuh. Hapus beberapa KML impor.')}}
+function addImpF(name,f,on,col,ed){const s={id:sq++,kind:'imp',name,on:on!==false,f,col:col||KCOL[sets.filter(x=>x.kind==='imp').length%KCOL.length],hist:[],ed:ed||0};build(s);sets.push(s);apply(s);return s}
+function edit(s,op){s.hist.push(op);s.ed=(s.ed||0)+1;build(s);apply(s);saveImp();renderImp()}
+function renderImp(){const im=sets.filter(s=>s.kind==='imp');
+  const others=s=>im.filter(x=>x!==s);
+  $('kList').innerHTML=im.length?im.map(s=>`<li data-id="${s.id}" class="${s.on?'':'off'}"><div class="kh"><span class="lsw" style="background:${s.col}"></span><b>${esc(s.name)}</b>${s.ed?`<em class="ked">${s.ed} edit</em>`:''}</div><div class="km">${sumTxt(s)}</div>${cmp&&cmp.b===s?`<div class="kcm">${cmp.html}</div>`:''}<div class="kh" style="margin-top:4px;flex-wrap:wrap"><button data-k="tg">${s.on?'Sembunyikan':'Tampilkan'}</button><button data-k="zm">Lihat</button>${s.hist.length?'<button data-k="un">Urung</button>':''}<button data-k="sv">Simpan KML</button>${others(s).length?(cmp&&cmp.b===s?'<button data-k="cx">Tutup banding</button>':(others(s).length>1?`<select class="kcmp" aria-label="Bandingkan dengan">${others(s).map(o=>`<option value="${o.id}">${esc(o.name)}</option>`).join('')}</select>`:'')+'<button data-k="cm">Bandingkan</button>'):''}<button data-k="cp">Salin ke gambar</button><button data-k="rm">Hapus</button></div></li>`).join(''):'<li style="border:0;padding:0;color:var(--muted)">Belum ada. Pakai tombol Impor KML/KMZ.</li>'}
+$('kList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const li=b.closest('li');const s=sets.find(x=>x.id==li.dataset.id);if(!s)return;
+  const k=b.dataset.k;
+  if(k==='tg'){s.on=!s.on;apply(s)}
+  if(k==='zm'){if(!s.on){s.on=true;apply(s)}zoomTo(s)}
+  if(k==='rm'){if(cmp&&(cmp.a===s||cmp.b===s))endCmp();s.on=false;apply(s);unbuild(s);sets.splice(sets.indexOf(s),1)}
+  if(k==='un'){const op=s.hist.pop();if(op){if(op.op==='k'){const f=s.f.find(x=>x.id===op.id);if(f){f.k=op.old;f.nm=op.oldNm}}else if(op.op==='del')s.f.splice(op.i,0,op.f);s.ed=Math.max(0,(s.ed||1)-1);build(s);apply(s)}}
+  if(k==='sv')exportSet(s);
+  if(k==='cm'){const sel=li.querySelector('.kcmp');const a=sel?sets.find(x=>x.id==sel.value):sets.find(x=>x.kind==='imp'&&x!==s);if(a)doCmp(a,s)}
+  if(k==='cx')endCmp();
+  if(k==='cp'){let n=0;s.f.forEach(f=>{if(f.k==='poly'){window.depAdd('poly',f.P,f.nm||undefined);n++}else if(f.k==='odp'){window.depAdd('pin',[f.P[0]],f.nm||undefined);n++}});window.depRender();kMsg(`${n} polygon/ODP disalin ke daftar gambar (bisa diedit dan ikut Simpan KML).`)}
+  saveImp();renderImp()});
+map.getContainer().addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-ke]');if(!b)return;const s=sets.find(x=>x.id==b.dataset.s);if(!s)return;const i=s.f.findIndex(x=>x.id==b.dataset.f);if(i<0)return;const f=s.f[i];
+  if(b.dataset.ke==='k'){const old=f.k,oldNm=f.nm;f.k=b.dataset.v;if((f.k==='te'||f.k==='tn')&&/^T[EN]\b/i.test(f.nm||''))f.nm=f.nm.replace(/^T[EN]/i,f.k.toUpperCase());edit(s,{op:'k',id:f.id,old,oldNm})}
+  if(b.dataset.ke==='del'){s.f.splice(i,1);edit(s,{op:'del',i,f})}
+  map.closePopup();if(cmp&&(cmp.a===s||cmp.b===s))doCmp(cmp.a,cmp.b)});
+$('dFile').onchange=async()=>{const fl=$('dFile').files[0];$('dFile').value='';if(!fl)return;
+  try{const buf=await fl.arrayBuffer();const txt=/\.kmz$/i.test(fl.name)||new Uint8Array(buf)[0]===0x50?await window.depUnzip(buf):new TextDecoder().decode(buf);
+    const r=parseKml(txt);const s=addImpF(fl.name.replace(/\.km[lz]$/i,''),r.f);saveImp();renderImp();if(!s.f.length){kMsg(`Tidak ada objek di ${fl.name}.`);return}zoomTo(s);kMsg(`Impor ${s.name}: ${sumTxt(s).replace(/<\/?b>/g,'')}.`)}
+  catch(err){kMsg('Gagal membaca file. Pastikan formatnya .kml atau .kmz.')}};
+
+/* ---------- simpan KML hasil edit ---------- */
+const xe=s=>String(s==null?'':s).replace(/[<>&'"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;',"'":'&apos;','"':'&quot;'}[c]));
+const kc=(h,a)=>{h=(h||'#2962ff').replace('#','');return a+h.slice(4,6)+h.slice(2,4)+h.slice(0,2)};
+function exportSet(s){
+  const IC={te:['ffffffff','shapes/flag.png'],tn:['ff0000ff','shapes/flag.png'],odp:['ffffffff','paddle/wht-stars.png'],cat:['ff0000ff','shapes/triangle.png'],cl:['ff006dff','shapes/forbidden.png'],slek:['ff7b8900','shapes/target.png'],hh:['ffd4b800','shapes/placemark_circle.png'],lain:['ff9e9e9e','shapes/placemark_circle.png']};
+  const FOL=[['odp','ODP'],['cat','CATUAN'],['te','TIANG/TE'],['tn','TIANG/TN'],['cl','CL'],['slek','SLEK'],['hh','CALANG'],['kab','KABEL'],['poly','POLYGON'],['lain','LAIN']];
+  let k=`<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>${xe(s.name)}</name>\n`;
+  Object.entries(IC).forEach(([c,v])=>{k+=`<Style id="i_${c}"><IconStyle><color>${v[0]}</color><Icon><href>http://maps.google.com/mapfiles/kml/${v[1]}</href></Icon></IconStyle></Style>\n`});
+  const lc=[...new Set(s.f.filter(f=>f.k==='kab').map(f=>f.c||'#2962ff'))];lc.forEach((c,i)=>{k+=`<Style id="l${i}"><LineStyle><color>${kc(c,'ff')}</color><width>3.9</width></LineStyle></Style>\n`});
+  k+=`<Style id="pg"><LineStyle><color>${kc(s.col,'ff')}</color><width>2.5</width></LineStyle><PolyStyle><color>${kc(s.col,'33')}</color></PolyStyle></Style>\n`;
+  const pm=f=>{const d=f.ds?`<description>${xe(f.ds)}</description>`:'';const n=`<name>${xe(f.nm||CATN[f.k])}</name>`;
+    if(f.k==='kab')return `<Placemark>${n}${d}<styleUrl>#l${lc.indexOf(f.c||'#2962ff')}</styleUrl><LineString><tessellate>1</tessellate><coordinates>${f.P.map(p=>`${p[1]},${p[0]},0`).join(' ')}</coordinates></LineString></Placemark>\n`;
+    if(f.k==='poly')return `<Placemark>${n}${d}<styleUrl>#pg</styleUrl><Polygon><outerBoundaryIs><LinearRing><coordinates>${f.P.concat([f.P[0]]).map(p=>`${p[1]},${p[0]},0`).join(' ')}</coordinates></LinearRing></outerBoundaryIs></Polygon></Placemark>\n`;
+    return `<Placemark>${n}${d}<styleUrl>#i_${f.k}</styleUrl><Point><coordinates>${f.P[0][1]},${f.P[0][0]},0</coordinates></Point></Placemark>\n`};
+  let tiang='';
+  FOL.forEach(([c,nm])=>{const a=s.f.filter(f=>f.k===c);if(!a.length)return;const body=a.map(f=>(c==='te'||c==='tn')&&/^TE|^TN/i.test(f.nm||'')?pm(Object.assign({},f,{nm:(f.nm||'').replace(/^T[EN]/i,c.toUpperCase())})):pm(f)).join('');
+    if(nm.startsWith('TIANG/'))tiang+=`<Folder><name>${nm.slice(6)}</name>\n${body}</Folder>\n`;else k+=`<Folder><name>${nm}</name>\n${body}</Folder>\n`});
+  if(tiang)k+=`<Folder><name>TIANG</name>\n${tiang}</Folder>\n`;
+  k+='</Document></kml>';
+  const fn=(s.name.replace(/[^\p{L}\p{N} ._()-]+/gu,'_').trim()||'KML')+'.kml';
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([k],{type:'application/vnd.google-earth.kml+xml'}));a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);
+  kMsg(`KML tersimpan: ${fn}`)}
+
+/* ---------- bandingkan dua file ---------- */
+let cmp=null;
+const ring=(p,c,dash,t)=>L.marker(p,{interactive:false,keyboard:false,icon:L.divIcon({className:'',html:`<div class="kring" style="border-color:${c};${dash?'border-style:dashed;':''}"></div>${t?`<div class="kring-t" style="background:${c}">${t}</div>`:''}`,iconSize:[0,0]})});
+function doCmp(a,b){cmpL.clearLayers();const A=a.f.filter(f=>PT.includes(f.k)||f.k==='lain'),B=b.f.filter(f=>PT.includes(f.k)||f.k==='lain');
+  const used=new Set();let nb=0,nd=0;const ch={};
+  B.forEach(f=>{let best=null,bd=3;A.forEach(g=>{if(used.has(g))return;const d=m2(f.P[0],g.P[0]);if(d<bd){bd=d;best=g}});
+    if(!best){nb++;cmpL.addLayer(ring(f.P[0],'#00c853',0,'baru'))}else{used.add(best);if(best.k!==f.k){const key=CATN[best.k]+'→'+CATN[f.k];ch[key]=(ch[key]||0)+1;cmpL.addLayer(ring(f.P[0],'#ff9100',0,CATN[best.k]+'→'+CATN[f.k]))}}});
+  A.forEach(g=>{if(!used.has(g)){nd++;cmpL.addLayer(ring(g.P[0],'#ff1744',1,'dihapus '+CATN[g.k]))}});
+  const la=a.f.filter(f=>f.k==='kab').reduce((s,f)=>s+lenOf(f.P),0),lb=b.f.filter(f=>f.k==='kab').reduce((s,f)=>s+lenOf(f.P),0);
+  const nch=Object.values(ch).reduce((x,y)=>x+y,0);
+  cmp={a,b,wasOn:cmp&&cmp.b===b?cmp.wasOn:a.on,html:`Dibanding <b>${esc(a.name)}</b>: <span style="color:#00a844">${nb} titik baru</span> · <span style="color:#e6002e">${nd} dihapus</span> · <span style="color:#e67e00">${nch} ganti jenis</span>${nch?' ('+Object.entries(ch).map(([k,v])=>k+' '+v).join(', ')+')':''}${Math.abs(la-lb)>=1?` · kabel ${fmtM(la)} → ${fmtM(lb)}`:''}`};
+  a.on=false;apply(a);if(!b.on){b.on=true;apply(b)}cmpL.addTo(map);renderImp();zoomTo(b)}
+function endCmp(){if(!cmp)return;cmp.a.on=cmp.wasOn;apply(cmp.a);cmpL.clearLayers();cmp=null;renderImp()}
+
+try{(JSON.parse(localStorage.getItem('depKml')||'[]')).forEach(o=>{try{
+  if(o.f)addImpF(o.n,o.f.map(x=>({id:fid++,k:x.k,P:x.P,nm:x.n||'',ds:x.d||'',c:x.c})),o.o,o.c,o.e);
+  else if(o.t)addImpF(o.n,parseKml(o.t).f,o.o)}catch(e){}})}catch(e){}
+renderImp();
+
+/* ---------- LOP dari Drive ---------- */
+let lopOn=false,lUs=true,lVe=true,LIST=null,busy=false,U0=null,V0=null;
+const base=n=>n.replace(/\.km[lz]$/i,'').replace(/\s*\(\d+\)$/,'').replace(/__\d+_$/,'').replace(/^(copy of|salinan)\s+/i,'').replace(/\s*-\s*(copy|salinan)$/i,'').replace(/[_\s-]+/g,' ').trim().toLowerCase();
+const cache={};
+async function getTxt(f){const k='lop:'+f.id;if(cache[k]&&cache[k].m===f.mod)return cache[k].t;
+  try{const o=JSON.parse(localStorage.getItem(k)||'null');if(o&&o.m===f.mod){cache[k]=o;return o.t}}catch(e){}
+  const r=await fetch(LOPURL+'?id='+encodeURIComponent(f.id));const j=await r.json();if(j.error)throw new Error(j.error);
+  cache[k]={m:f.mod,t:j.kml};try{localStorage.setItem(k,JSON.stringify(cache[k]))}catch(e){}return j.kml}
+function grpBy(a){const m=new Map();a.forEach(f=>{const b=base(f.name);const o=m.get(b);if(!o||f.mod>o.mod)m.set(b,f)});return m}
+async function loadLop(force){if(busy)return;busy=true;$('lRek').textContent='Memuat daftar dari Drive…';
+  try{if(force||!LIST){const r=await fetch(LOPURL,{cache:'no-store'});LIST=await r.json();if(LIST.error)throw new Error(LIST.error)}
+    const U=grpBy(LIST.usul||[]),V=grpBy(LIST.verif||[]);U0=U;V0=V;
+    const need=[];V.forEach((f,b)=>need.push({f,b,kind:'verif'}));U.forEach((f,b)=>{if(!V.has(b))need.push({f,b,kind:'usul'})});
+    sets.filter(s=>s.kind!=='imp'&&!need.some(n=>n.f.id===s.fid&&n.f.mod===s.mod)).forEach(s=>{s.on=false;apply(s);unbuild(s);sets.splice(sets.indexOf(s),1)});
+    let done=0,fail=0;const todo=need.filter(n=>!sets.some(s=>s.fid===n.f.id&&s.mod===n.f.mod));
+    const one=async n=>{try{const txt=await getTxt(n.f);const r=parseKml(txt);const s={id:sq++,kind:n.kind,fid:n.f.id,mod:n.f.mod,b:n.b,name:n.f.name.replace(/\.km[lz]$/i,''),on:true,f:r.f};build(s);sets.push(s);apply(s)}catch(e){fail++}done++;$('lRek').textContent=`Memuat KML ${done}/${todo.length}…`};
+    for(let i=0;i<todo.length;i+=4)await Promise.all(todo.slice(i,i+4).map(one));
+    rekap(U,V,fail)}
+  catch(e){$('lRek').textContent='Gagal memuat LOP dari Drive. Cek koneksi, lalu tekan Muat ulang.'}
+  busy=false}
+function rekap(U,V,fail){const sv=[...U.keys()].filter(b=>V.has(b)).length,bv=U.size-sv;
+  $('lRek').innerHTML=`Usul: <b>${U.size}</b><div class="sub">├ sudah verif: <b>${sv}</b></div><div class="sub">└ belum verif: <b>${bv}</b></div>Verif: <b>${V.size}</b>${fail?`<div style="color:#d6453f">${fail} file gagal dibaca</div>`:''}`;
+  const li=kind=>sets.filter(s=>s.kind===kind).sort((a,b)=>a.name<b.name?-1:1).map(s=>`<li data-id="${s.id}"><i class="lsw" style="background:${kind==='usul'?'#4fc3f7':'#27ae60'}"></i><span title="${esc(s.name)}">${esc(s.name)}</span><button data-z>Lihat</button><button data-e>Edit</button></li>`).join('');
+  $('lLists').innerHTML=(bv?`<details open><summary>Usul belum verif (${bv})</summary><ul>${li('usul')}</ul></details>`:'')+(V.size?`<details><summary>Verif (${V.size})</summary><ul>${li('verif')}</ul></details>`:'')+(!U.size&&!V.size?'<p class="hint">Kedua folder masih kosong.</p>':'')}
+$('lLists').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const s=sets.find(x=>x.id==b.closest('li').dataset.id);if(!s)return;
+  if(b.hasAttribute('data-e')){const c=addImpF(s.name,s.f.map(f=>({id:fid++,k:f.k,P:f.P.map(p=>p.slice()),nm:f.nm,ds:f.ds,c:f.c})));s.on=false;apply(s);saveImp();renderImp();zoomTo(c);
+    kMsg(`${s.name} disalin ke "KML yang diimpor" dan bisa diedit. Layer LOP aslinya disembunyikan.`);return}
+  s.on=true;if(s.kind==='usul'&&!lUs){lUs=true;$('lUsul').checked=true}if(s.kind==='verif'&&!lVe){lVe=true;$('lVer').checked=true}applyAll();
+  if(innerWidth<=620&&!$('ctrl').classList.contains('min'))setMin(true);setTimeout(()=>zoomTo(s),50)});
+$('lUsul').onchange=()=>{lUs=$('lUsul').checked;applyAll()};$('lVer').onchange=()=>{lVe=$('lVer').checked;applyAll()};
+$('lRef').onclick=()=>loadLop(true);
+function vis(){const d=!!window.DEPON;document.querySelectorAll('.kTg').forEach(l=>l.classList.toggle('depHide',!d));
+  {const fp=$('fProg');const w=fp&&(fp.closest('.fc')||fp.parentElement);if(w)w.classList.toggle('depHide',d)}
+  $('bLop').hidden=!d;$('lopSec').hidden=!(d&&lopOn)}
+$('bLop').onclick=()=>{lopOn=!lopOn;$('bLop').classList.toggle('on',lopOn);vis();applyAll();if(lopOn)loadLop(false)};
+$('bDep').addEventListener('click',()=>{vis();applyAll();if(window.DEPON&&lopOn&&!LIST)loadLop(false)});
+vis();
+})();
+
 
 try{if(localStorage.getItem('odpMin')==='1')setMin(true)}catch(e){}
 </script>
