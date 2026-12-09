@@ -1068,7 +1068,7 @@ function qNote(){let w=document.getElementById('gqn');if(!w){w=document.createEl
 function gsMsg(t){const b=$('bSat');b.textContent=t;setTimeout(()=>b.textContent='SAT',2500)}
 async function satOn(){
   try{gsMsg('…');const s=await gSession();
-    if(!gsat){let ok=0,fail=0,bad=0,streak=0;const GU=(z,x,y)=>'https://tile.googleapis.com/v1/2dtiles/'+z+'/'+x+'/'+y+'?session='+s+'&key='+GKEY,EU=(z,x,y)=>'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/'+z+'/'+y+'/'+x;
+    if(!gsat){const GZ=17;let ok=0,fail=0,bad=0,streak=0;const GU=(z,x,y)=>'https://tile.googleapis.com/v1/2dtiles/'+z+'/'+x+'/'+y+'?session='+s+'&key='+GKEY,EU=(z,x,y)=>'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/'+z+'/'+y+'/'+x;
       let act=0;const Q=[];const run=()=>{while(act<6&&Q.length){const f=Q.shift();act++;let r=0;f(()=>{if(r)return;r=1;act--;run()})}};
       const GT=L.TileLayer.extend({createTile(c,done){const cv=document.createElement('canvas');cv.width=cv.height=256;const g=cv.getContext('2d');let fin=false;const end=()=>{if(!fin){fin=true;done(null,cv)}};
         const esri=()=>{const im=new Image();im.onload=()=>{g.drawImage(im,0,0,256,256);end()};im.onerror=end;im.src=EU(c.z,c.x,c.y)};
@@ -1081,8 +1081,8 @@ async function satOn(){
             if(r.status===404||r.status===400){return d<4&&z>3?tryG(z-1,0):esri()}
             if(att<2)return setTimeout(()=>tryG(z,att+1),[900,2200][att]+Math.random()*400);
             d<2&&z>3?tryG(z-1,0):esri()}).catch(()=>{clearTimeout(to);rel();if(att<2)setTimeout(()=>tryG(z,att+1),[900,2200][att]);else d<2&&z>3?tryG(z-1,0):esri()})});run()};
-        tryG(c.z,0);return cv}});
-      gsat=new GT('',{maxZoom:21,maxNativeZoom:19,attribution:'Imagery © Google'});
+        if(c.z<GZ){esri();return cv}tryG(c.z,0);return cv}});
+      gsat=new GT('',{maxZoom:21,maxNativeZoom:19});const attr=()=>{const ac=map.attributionControl,gz=map.getZoom()>=GZ;ac.removeAttribution('Imagery © Google');ac.removeAttribution('Esri World Imagery');if(map.hasLayer(gsat))ac.addAttribution(gz?'Imagery © Google':'Esri World Imagery')};map.on('zoomend',attr);gsat.on('add remove',()=>setTimeout(attr))
       gsat.on('tileload',()=>{$('tilewarn').hidden=true})}
     setBase(gsat);$('bSat').textContent='SAT'}
   catch(e){gsMsg('Esri');setBase(sat)}}
