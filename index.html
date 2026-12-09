@@ -1354,7 +1354,7 @@ $('cOdp').onchange=()=>{$('cOdp').checked?odpLayer.addTo(map):map.removeLayer(od
 $('cSite').onchange=()=>$('cSite').checked?siteLayer.addTo(map):map.removeLayer(siteLayer);
 function lab(){map.getContainer().classList.toggle('nolabel',map.getZoom()<12)}
 map.on('zoomend',lab);lab();
-$('bFit').onclick=()=>{const pts=ODP.map(o=>[o[1],o[2]]).concat(SITE.map(s=>[s[2],s[3]]));map.fitBounds(L.latLngBounds(pts).pad(.05))};
+$('bFit').onclick=()=>{const cp=covPad();map.fitBounds([[-11.05,118.85],[-8.85,125.25]],{paddingTopLeft:[cp.l+10,10],paddingBottomRight:[60,cp.b+10]})};
 $('bFit').click();
 
 /* ---------- titik awal, tujuan, rute ---------- */
@@ -1678,7 +1678,7 @@ const Grid=L.GridLayer.extend({createTile(c){const t=document.createElement('can
     if(col&&c.z>=16){g.fillStyle='#fff';g.font='600 11px Poppins,sans-serif';g.textAlign='center';g.fillText(n,(a.x+b.x)/2,(a.y+b.y)/2+4)}}
   return t}});
 map.createPane('depQ').style.zIndex=395;map.getPane('depQ').style.pointerEvents='none';map.createPane('depGrid').style.zIndex=380;map.getPane('depGrid').style.pointerEvents='none';map.createPane('depBld').style.zIndex=390;map.getPane('depBld').style.pointerEvents='none';
-const bldL=new Bld({pane:'depBld',minZoom:15,updateWhenZooming:false}),gridL=new Grid({pane:'depGrid',minZoom:13,updateWhenZooming:false});
+const bldL=new Bld({pane:'depBld',updateWhenZooming:false}),gridL=new Grid({pane:'depGrid',updateWhenZooming:false});
 function redraw(){if(map.hasLayer(bldL))bldL.redraw();if(map.hasLayer(gridL))gridL.redraw()}
 function layers(){const z=map.getZoom();
   if(on&&showBld)bldL.addTo(map);else map.removeLayer(bldL);
