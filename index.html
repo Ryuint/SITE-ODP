@@ -1064,17 +1064,23 @@ async function gSession(){try{const c=JSON.parse(localStorage.getItem('gts2')||'
   const cs=()=>fetch('https://tile.googleapis.com/v1/createSession?key='+GKEY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mapType:'satellite',language:'id-ID',region:'ID',layerTypes:['layerRoadmap'],overlay:false})});
   let r=await cs().catch(()=>null);if(!r||!r.ok){await new Promise(x=>setTimeout(x,800));r=await cs()}
   if(!r.ok)throw new Error('HTTP '+r.status);const j=await r.json();try{localStorage.setItem('gts2',JSON.stringify({s:j.session,e:+j.expiry}))}catch(e){}return j.session}
+function qNote(){let w=document.getElementById('gqn');if(!w){w=document.createElement('div');w.id='gqn';w.style.cssText='position:absolute;z-index:900;left:50%;bottom:24px;transform:translateX(-50%);max-width:min(92vw,420px);background:#111418;color:#fff;font-size:12px;line-height:1.4;padding:9px 12px;border-radius:10px;box-shadow:0 4px 14px rgba(0,0,0,.3);text-align:center';document.body.appendChild(w)}w.textContent='Satelit Google sedang tidak tersedia (kemungkinan kuota harian habis). Sementara memakai satelit Esri.';w.hidden=false;clearTimeout(w._t);w._t=setTimeout(()=>{w.hidden=true},9000)}
 function gsMsg(t){const b=$('bSat');b.textContent=t;setTimeout(()=>b.textContent='SAT',2500)}
 async function satOn(){
   try{gsMsg('…');const s=await gSession();
-    if(!gsat){let ok=0,fail=0;const GU=(z,x,y)=>'https://tile.googleapis.com/v1/2dtiles/'+z+'/'+x+'/'+y+'?session='+s+'&key='+GKEY,EU=(z,x,y)=>'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/'+z+'/'+y+'/'+x;
-      let act=0;const Q=[];const run=()=>{while(act<6&&Q.length){const f=Q.shift();act++;f(()=>{act--;run()})}};
-      const GT=L.TileLayer.extend({createTile(c,done){const cv=document.createElement('canvas');cv.width=cv.height=256;const g=cv.getContext('2d');
-        const esri=()=>{const im=new Image();im.onload=()=>{g.drawImage(im,0,0,256,256);done(null,cv)};im.onerror=()=>done(null,cv);im.src=EU(c.z,c.x,c.y)};
-        const tryG=(z,att)=>{const job=fin=>{const d=c.z-z,k=1<<d,x=c.x>>d,y=c.y>>d,im=new Image();
-          im.onload=()=>{fin();ok++;const w=256/k;g.drawImage(im,(c.x&(k-1))*w,(c.y&(k-1))*w,w,w,0,0,256,256);done(null,cv)};
-          im.onerror=()=>{fin();if(att<2)setTimeout(()=>tryG(z,att+1),[800,2000][att]+Math.random()*400);else if(d<2&&z>3)tryG(z-1,0);else{fail++;if(!ok&&fail>15&&base===gsat){try{localStorage.removeItem('gts2')}catch(e){}gsMsg('Esri');setBase(sat)}esri()}};
-          im.src=GU(z,x,y)};Q.push(job);run()};
+    if(!gsat){let ok=0,fail=0,bad=0,streak=0;const GU=(z,x,y)=>'https://tile.googleapis.com/v1/2dtiles/'+z+'/'+x+'/'+y+'?session='+s+'&key='+GKEY,EU=(z,x,y)=>'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/'+z+'/'+y+'/'+x;
+      let act=0;const Q=[];const run=()=>{while(act<6&&Q.length){const f=Q.shift();act++;let r=0;f(()=>{if(r)return;r=1;act--;run()})}};
+      const GT=L.TileLayer.extend({createTile(c,done){const cv=document.createElement('canvas');cv.width=cv.height=256;const g=cv.getContext('2d');let fin=false;const end=()=>{if(!fin){fin=true;done(null,cv)}};
+        const esri=()=>{const im=new Image();im.onload=()=>{g.drawImage(im,0,0,256,256);end()};im.onerror=end;im.src=EU(c.z,c.x,c.y)};
+        const giveUp=()=>{if(base===gsat){try{localStorage.removeItem('gts2')}catch(e){}gsMsg('Esri');setBase(sat);qNote()}};
+        const tryG=(z,att)=>{if(base!==gsat&&ok)return esri();Q.push(rel=>{const d=c.z-z,k=1<<d,x=c.x>>d,y=c.y>>d,ac=new AbortController(),to=setTimeout(()=>ac.abort(),10000);
+          fetch(GU(z,x,y),{signal:ac.signal}).then(async r=>{clearTimeout(to);
+            if(r.ok){const bm=await createImageBitmap(await r.blob());rel();ok++;const w=256/k;g.drawImage(bm,(c.x&(k-1))*w,(c.y&(k-1))*w,w,w,0,0,256,256);end();return}
+            rel();let m='';try{m=JSON.stringify(await r.json())}catch(e){}
+            if(r.status===403||(r.status===429&&/per day/i.test(m))){giveUp();return esri()}
+            if(r.status===404||r.status===400){return d<4&&z>3?tryG(z-1,0):esri()}
+            if(att<2)return setTimeout(()=>tryG(z,att+1),[900,2200][att]+Math.random()*400);
+            d<2&&z>3?tryG(z-1,0):esri()}).catch(()=>{clearTimeout(to);rel();if(att<2)setTimeout(()=>tryG(z,att+1),[900,2200][att]);else d<2&&z>3?tryG(z-1,0):esri()})});run()};
         tryG(c.z,0);return cv}});
       gsat=new GT('',{maxZoom:21,maxNativeZoom:19,attribution:'Imagery © Google'});
       gsat.on('tileload',()=>{$('tilewarn').hidden=true})}
