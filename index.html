@@ -1081,8 +1081,8 @@ async function satOn(){
             if(r.status===404||r.status===400){return d<4&&z>3?tryG(z-1,0):esri()}
             if(att<2)return setTimeout(()=>tryG(z,att+1),[900,2200][att]+Math.random()*400);
             d<2&&z>3?tryG(z-1,0):esri()}).catch(()=>{clearTimeout(to);rel();if(att<2)setTimeout(()=>tryG(z,att+1),[900,2200][att]);else d<2&&z>3?tryG(z-1,0):esri()})});run()};
-        if(c.z<GZ){esri();return cv}tryG(c.z,0);return cv}});
-      gsat=new GT('',{maxZoom:21,maxNativeZoom:19});const attr=()=>{const ac=map.attributionControl,gz=map.getZoom()>=GZ;ac.removeAttribution('Imagery © Google');ac.removeAttribution('Esri World Imagery');if(map.hasLayer(gsat))ac.addAttribution(gz?'Imagery © Google':'Esri World Imagery')};map.on('zoomend',attr);gsat.on('add remove',()=>setTimeout(attr))
+        if(c.z<GZ||!window.DEPON){esri();return cv}tryG(c.z,0);return cv}});
+      gsat=new GT('',{maxZoom:21,maxNativeZoom:19});const attr=()=>{const ac=map.attributionControl,gz=map.getZoom()>=GZ&&!!window.DEPON;ac.removeAttribution('Imagery © Google');ac.removeAttribution('Esri World Imagery');if(map.hasLayer(gsat))ac.addAttribution(gz?'Imagery © Google':'Esri World Imagery')};map.on('zoomend',attr);window.gsRefresh=()=>{if(map.hasLayer(gsat))gsat.redraw();attr()};gsat.on('add remove',()=>setTimeout(attr))
       gsat.on('tileload',()=>{$('tilewarn').hidden=true})}
     setBase(gsat);$('bSat').textContent='SAT'}
   catch(e){gsMsg('Esri');setBase(sat)}}
@@ -1795,7 +1795,7 @@ $('dClr').onclick=async()=>{if(!items.length)return;if(!await ask('Hapus semua p
 
 /* ---------- mode on/off ---------- */
 const regSec=[$('qa').closest('#body > div'),$('info'),$('near').closest('#body > div')];
-$('bDep').onclick=()=>{on=!on;window.DEPON=on;$('bDep').classList.toggle('on',on);$('dtool').hidden=!on;$('depSec').hidden=!on;regSec.forEach(e=>e&&e.classList.toggle('depHide',on));['cAir','cRoad'].forEach(i=>$(i).closest('label').classList.toggle('depHide',on));$('cLine').closest('label').classList.toggle('depHide',!on);
+$('bDep').onclick=()=>{on=!on;window.DEPON=on;if(window.gsRefresh)setTimeout(gsRefresh);$('bDep').classList.toggle('on',on);$('dtool').hidden=!on;$('depSec').hidden=!on;regSec.forEach(e=>e&&e.classList.toggle('depHide',on));['cAir','cRoad'].forEach(i=>$(i).closest('label').classList.toggle('depHide',on));$('cLine').closest('label').classList.toggle('depHide',!on);
   if(on){drawL.addTo(map);if(base===osm)satOn();if(map.getZoom()<15&&!items.length)st('Zoom ke area yang ingin dicek. Titik bangunan muncul mulai zoom 15.')}
   else{setTool(null);map.removeLayer(drawL)}layers()};
 
