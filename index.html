@@ -720,6 +720,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 .dt-row button.on{background:var(--accent);color:var(--accent-fg);border-color:transparent}
 #dtMsg{flex-basis:100%;font-weight:600;margin-top:4px}
 .dt-st{margin-top:4px;color:var(--muted);font-size:11px}.dt-st:empty{display:none}
+.dt-bleg{display:flex;flex-direction:column;gap:1px;margin-top:6px;font-size:10px;color:var(--muted);line-height:1.35}.dt-bleg i{display:inline-block;width:8px;height:8px;margin-right:5px;vertical-align:0}.dt-bleg .bf{background:#ff8c00;outline:1px solid #fff}.dt-bleg .bk{border:1.5px solid #ff8c00;box-sizing:border-box}
+#ryAsk{position:fixed;inset:0;z-index:3000;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:20px}#ryAsk>div{background:var(--panel);color:var(--fg);border-radius:16px;padding:18px 20px;max-width:360px;width:100%;box-shadow:0 10px 32px rgba(0,0,0,.3)}#ryAsk h4{margin:0 0 8px;font-size:15px}#ryAsk p{margin:0 0 14px;font-size:13px}#ryAsk .row{justify-content:flex-end;gap:8px}
 .dt-leg{display:flex;flex-direction:column;gap:2px;margin-top:6px;font-size:11px}.dt-leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;opacity:.8;vertical-align:-1px}
 .dsum{font-size:12px;color:var(--muted);margin-bottom:6px}
 .dlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
@@ -946,13 +948,15 @@ button.ghost{border:1.5px solid var(--line);background:transparent}
       <label class="lbl" style="margin-top:10px">Polygon, garis, dan placemark</label>
       <div class="dsum" id="dSum"></div>
       <ul class="dlist" id="dList"></ul>
+      <label class="lbl" for="dName" style="margin-top:10px">Nama file KML</label>
+      <input type="text" id="dName" autocomplete="off" spellcheck="false" style="width:100%;box-sizing:border-box">
       <div class="row" style="margin-top:8px;flex-wrap:wrap">
         <button class="btn" id="dKml" type="button" style="flex:1">Simpan KML</button>
         <button class="btn ghost" id="dImp" type="button" style="flex:1">Impor KML/KMZ</button>
         <input type="file" id="dFile" accept=".kml,.kmz,application/vnd.google-earth.kml+xml,application/vnd.google-earth.kmz" hidden>
       </div>
       <button class="btn ghost" id="dClr" type="button" style="width:100%;margin-top:6px">Hapus semua</button>
-      <p class="hint" id="dHint">Data bangunan: Google Open Buildings v3 (deteksi AI dari citra satelit), dicocokkan dengan Microsoft Building Footprints. Yang dihitung hanya bangunan dengan keyakinan AI &ge;75%, atau &ge;70% bila juga terdeteksi Microsoft, dan luas atap &ge;15 m&sup2;. Masih bisa termasuk gudang, sekolah, atau kandang, dan bangunan sangat baru mungkin belum ada.</p>
+      <p class="hint" id="dHint">Data bangunan: Google Open Buildings v3 dan Microsoft Building Footprints (deteksi AI dari citra satelit). Kotak penuh = pasti (Google, keyakinan &ge;65%, atap &ge;15 m&sup2;), dipakai untuk hitungan utama. Kotak garis = kemungkinan (atap kecil atau hanya terdeteksi Microsoft). Masih bisa termasuk gudang, sekolah, atau kandang, dan bangunan yang lebih baru dari citra AI belum ada.</p>
     </div>
     <div>
       <label class="lbl" for="qa">Rute dan pencarian</label>
@@ -1028,6 +1032,7 @@ button.ghost{border:1.5px solid var(--line);background:transparent}
     <button type="button" id="tPinUndo">Urung placemark</button>
   </div>
   <div class="dt-st" id="dtSt"></div>
+  <div class="dt-bleg" id="dtBleg"><span><i class="bf"></i>pasti: terdeteksi AI Google (keyakinan &ge;65%), atap &ge;15 m&sup2;</span><span><i class="bk"></i>kemungkinan: atap &lt;15 m&sup2; atau hanya terdeteksi Microsoft</span><span>Bangunan lebih baru dari citra AI bisa belum ada. Hitungan utama pakai yang pasti.</span></div>
   <div class="dt-leg" id="dtLeg" hidden><span><i style="background:#d6453f"></i>&ge;15 bangunan, tanpa ODP &le;250 m</span><span><i style="background:#e2c20f"></i>5&ndash;14 bangunan, tanpa ODP</span><span><i style="background:#1f9d62"></i>sudah ada ODP &le;250 m</span></div>
 </div>
 <div id="tilewarn" hidden>Peta dasar tidak termuat. Titik ODP dan Site tetap tampil.</div>
@@ -1620,8 +1625,8 @@ $('toggle').onclick=()=>setMin(!$('ctrl').classList.contains('min'));
 const DLAT=250/111320, DLON=250/(111320*Math.cos(10.2*Math.PI/180));
 let on=false,tool=null,showGrid=false,showBld=true,showLine=true,idx=null,PCT=70;try{PCT=+localStorage.getItem('depPct')||70}catch(e){}
 const files={},loading={};
-const B={x:[],y:[],h:new Map()};             /* titik bangunan (1e-5 derajat) + hash 0.01 derajat */
-const cellCnt=new Map();                       /* jumlah bangunan per kotak 250 m */
+const B={x:[],y:[],t:[],h:new Map()};let VER='';             /* titik bangunan (1e-5 derajat) + hash 0.01 derajat */
+const cellCnt=new Map(),cellK=new Map();                       /* jumlah bangunan per kotak 250 m */
 const covered=new Set();                       /* kotak yang punya ODP <=250 m */
 const items=[];let seq=1;const drawL=L.layerGroup();
 let pv=[],pLine=null,pDots=null,pinStack=[];
@@ -1630,22 +1635,23 @@ let pv=[],pLine=null,pDots=null,pinStack=[];
 function decode(buf){const u=new Uint8Array(buf);let i=0,px=0,py=0;const X=[],Y=[];
   const rd=()=>{let r=0,s=0,b;do{b=u[i++];r+=(b&127)*Math.pow(2,s);s+=7}while(b&128);return (r%2)?-(r+1)/2:r/2};
   while(i<u.length){px+=rd();py+=rd();X.push(px);Y.push(py)}return [X,Y]}
-function addPts(X,Y){const base=B.x.length;
-  for(let k=0;k<X.length;k++){const x=X[k],y=Y[k],n=base+k;B.x.push(x);B.y.push(y);
+function addPts(X,Y,T){const base=B.x.length,CM=T?cellK:cellCnt;
+  for(let k=0;k<X.length;k++){const x=X[k],y=Y[k],n=base+k;B.x.push(x);B.y.push(y);B.t.push(T);
     const hk=Math.floor(x/1000)+':'+Math.floor(y/1000);let a=B.h.get(hk);if(!a)B.h.set(hk,a=[]);a.push(n);
-    const ck=Math.floor(x/1e5/DLON)+':'+Math.floor(y/1e5/DLAT);cellCnt.set(ck,(cellCnt.get(ck)||0)+1)}}
-async function loadIdx(){if(idx)return idx;const r=await fetch('bld/index.json',{cache:'force-cache'});if(!r.ok)throw new Error('index');idx=await r.json();return idx}
+    const ck=Math.floor(x/1e5/DLON)+':'+Math.floor(y/1e5/DLAT);CM.set(ck,(CM.get(ck)||0)+1)}}
+async function loadIdx(){if(idx)return idx;const r=await fetch('bld/index.json',{cache:'no-cache'});if(!r.ok)throw new Error('index');const j=await r.json();if(Array.isArray(j))idx=j;else{idx=j.files;VER=j.v}return idx}
 async function ensure(bb){/* bb=[w,s,e,n] */
   let ix;try{ix=await loadIdx()}catch(e){st('Data bangunan belum tersedia (folder bld belum di-upload, atau file dibuka langsung dari komputer).');return false}
   const need=ix.filter(f=>!files[f.f]&&!(f.b[2]<bb[0]||f.b[0]>bb[2]||f.b[3]<bb[1]||f.b[1]>bb[3]));
   if(!need.length)return true;
   st('Memuat data bangunan '+need.map(f=>f.k).join(', ')+' …');
-  await Promise.all(need.map(f=>loading[f.f]||(loading[f.f]=fetch('bld/'+f.f,{cache:'force-cache'}).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>{if(!files[f.f]){const [X,Y]=decode(b);addPts(X,Y);files[f.f]=1}}).catch(()=>{delete loading[f.f]}))));
+  const get=(fn,T)=>fetch('bld/'+fn+'?v='+VER).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>{const [X,Y]=decode(b);addPts(X,Y,T)});
+  await Promise.all(need.map(f=>loading[f.f]||(loading[f.f]=Promise.all([get(f.f,0),f.fk?get(f.fk,1):0]).then(()=>{files[f.f]=1}).catch(()=>{delete loading[f.f]}))));
   st('');redraw();return true}
 function viewBB(p){const b=map.getBounds().pad(p||0);return [b.getWest(),b.getSouth(),b.getEast(),b.getNorth()]}
 function ptsIn(bb,fn){const x0=Math.floor(bb[0]*100),x1=Math.floor(bb[2]*100),y0=Math.floor(bb[1]*100),y1=Math.floor(bb[3]*100);
   for(let i=x0;i<=x1;i++)for(let j=y0;j<=y1;j++){const a=B.h.get(i+':'+j);if(!a)continue;
-    for(const n of a){const x=B.x[n]/1e5,y=B.y[n]/1e5;if(x>=bb[0]&&x<=bb[2]&&y>=bb[1]&&y<=bb[3])fn(x,y)}}}
+    for(const n of a){const x=B.x[n]/1e5,y=B.y[n]/1e5;if(x>=bb[0]&&x<=bb[2]&&y>=bb[1]&&y<=bb[3])fn(x,y,B.t[n])}}}
 
 /* ---------- ODP coverage per kotak ---------- */
 const OH=new Map();
@@ -1660,7 +1666,7 @@ const m2=(a,b)=>{const dx=(b[1]-a[1])*111320*Math.cos(a[0]*Math.PI/180),dy=(b[0]
 const Bld=L.GridLayer.extend({createTile(c){const t=document.createElement('canvas');t.width=t.height=256;
   if(c.z<15)return t;const g=t.getContext('2d'),s=c.scaleBy(L.point(256,256)),nw=map.unproject(s,c.z),se=map.unproject(s.add([256,256]),c.z);
   g.fillStyle='rgba(255,140,0,.85)';g.strokeStyle='rgba(255,255,255,.9)';g.lineWidth=1;const r=c.z>=18?4:c.z>=17?3:2;
-  ptsIn([nw.lng,se.lat,se.lng,nw.lat],(x,y)=>{const p=map.project([y,x],c.z).subtract(s);g.beginPath();g.rect(p.x-r,p.y-r,2*r,2*r);g.fill();if(r>2)g.stroke()});return t}});
+  ptsIn([nw.lng,se.lat,se.lng,nw.lat],(x,y,t)=>{const p=map.project([y,x],c.z).subtract(s);g.beginPath();g.rect(p.x-r,p.y-r,2*r,2*r);if(t){g.save();g.strokeStyle='rgba(255,140,0,.95)';g.lineWidth=1.6;g.stroke();g.restore();return}g.fill();if(r>2)g.stroke()});return t}});
 const Grid=L.GridLayer.extend({createTile(c){const t=document.createElement('canvas');t.width=t.height=256;
   if(c.z<13)return t;const g=t.getContext('2d'),s=c.scaleBy(L.point(256,256)),nw=map.unproject(s,c.z),se=map.unproject(s.add([256,256]),c.z);
   const i0=Math.floor(nw.lng/DLON),i1=Math.floor(se.lng/DLON),j0=Math.floor(se.lat/DLAT),j1=Math.floor(nw.lat/DLAT);
@@ -1690,12 +1696,12 @@ function bbOf(P){let w=180,s=90,e=-180,n=-90;P.forEach(p=>{w=Math.min(w,p[1]);e=
 function area(P){const la0=P[0][0],k=111320*Math.cos(la0*Math.PI/180);let a=0;for(let i=0,j=P.length-1;i<P.length;j=i++)a+=(P[j][1]*k)*(P[i][0]*111320)-(P[i][1]*k)*(P[j][0]*111320);return Math.abs(a/2)}
 function segDist(p,a,b){const k=111320*Math.cos(p[0]*Math.PI/180),px=p[1]*k,py=p[0]*111320,ax=a[1]*k,ay=a[0]*111320,bx=b[1]*k,by=b[0]*111320,dx=bx-ax,dy=by-ay,l=dx*dx+dy*dy;let t=l?((px-ax)*dx+(py-ay)*dy)/l:0;t=Math.max(0,Math.min(1,t));const ex=ax+t*dx-px,ey=ay+t*dy-py;return Math.sqrt(ex*ex+ey*ey)}
 function distPoly(p,P){if(pip(p[1],p[0],P))return 0;let d=1e12;for(let i=0,j=P.length-1;i<P.length;j=i++)d=Math.min(d,segDist(p,P[j],P[i]));return d}
-async function stats(it){const P=it.P,bb=bbOf(P);await ensure(bb);let nb=0;ptsIn(bb,(x,y)=>{if(pip(x,y,P))nb++});
+async function stats(it){const P=it.P,bb=bbOf(P);await ensure(bb);let nb=0,nk=0;ptsIn(bb,(x,y,t)=>{if(pip(x,y,P)){if(t)nk++;else nb++}});
   const od=[];odpIn(bb,o=>{if(pip(o[2],o[1],P))od.push(o)});const near=[];const pb=[bb[0]-.006,bb[1]-.006,bb[2]+.006,bb[3]+.006];
   odpIn(pb,o=>{if(!pip(o[2],o[1],P)&&distPoly([o[1],o[2]],P)<=500)near.push(o)});
-  it.s={nb,ha:area(P)/1e4,od:od.length,av:od.reduce((a,o)=>a+(+o[3]||0),0),near:near.length};}
+  it.s={nb,nk,ha:area(P)/1e4,od:od.length,av:od.reduce((a,o)=>a+(+o[3]||0),0),near:near.length};}
 function polyHtml(it){const s=it.s;if(!s)return 'Menghitung…';
-  return `<b>${s.nb.toLocaleString('id-ID')} bangunan</b> · luas ${s.ha.toLocaleString('id-ID',{maximumFractionDigits:1})} ha<br>ODP di dalam: <b>${s.od}</b> (port tersedia ${s.av}) · ODP lain ≤500 m di luar: ${s.near}<br>Perkiraan rumah: <b>±${Math.round(s.nb*PCT/100).toLocaleString('id-ID')}</b> (${PCT}% dari bangunan) · kebutuhan kasar <b>±${Math.ceil(s.nb*PCT/100/8)} ODP 8 port</b>`}
+  return `<b>${s.nb.toLocaleString('id-ID')} bangunan pasti</b> + ${s.nk.toLocaleString('id-ID')} kemungkinan · luas ${s.ha.toLocaleString('id-ID',{maximumFractionDigits:1})} ha<br>ODP di dalam: <b>${s.od}</b> (port tersedia ${s.av}) · ODP lain ≤500 m di luar: ${s.near}<br>Perkiraan rumah: <b>±${Math.round(s.nb*PCT/100).toLocaleString('id-ID')}</b> (${PCT}% dari bangunan pasti) · kebutuhan kasar <b>±${Math.ceil(s.nb*PCT/100/8)} ODP 8 port</b>`}
 function pinHtml(it){const p=it.P[0];const n=[];odpIn([p[1]-.006,p[0]-.006,p[1]+.006,p[0]+.006],o=>{const d=m2(p,[o[1],o[2]]);if(d<=500)n.push([d,o])});n.sort((a,b)=>a[0]-b[0]);
   return `${p[0].toFixed(6)}, ${p[1].toFixed(6)}<br>ODP ≤500 m: <b>${n.length}</b>${n.length?` · terdekat ${esc(n[0][1][0])} (${Math.round(n[0][0])} m, ${n[0][1][6]}, sisa ${n[0][1][3]} port)`:''}`}
 
@@ -1714,14 +1720,14 @@ function lineHtml(it){const P=it.P,bb=bbOf(P),pb=[bb[0]-.002,bb[1]-.002,bb[2]+.0
   const L1=lineLen(P);return `Panjang <b>${L1>=1000?(L1/1000).toLocaleString('id-ID',{maximumFractionDigits:2})+' km':Math.round(L1)+' m'}</b> · ${P.length} titik<br>ODP ≤100 m dari garis: <b>${n.length}</b> (port tersedia ${n.reduce((a,o)=>a+(+o[3]||0),0)})`}
 function openItem(it){const at=it.type==='pin'?it.l.getLatLng():it.l.getBounds().getCenter();
   L.popup({offset:[0,it.type==='pin'?-22:0]}).setLatLng(at).setContent(`<div class="pop"><button class="xclose" data-act="close">Tutup</button><h3>${esc(it.name)}</h3><div class="dinfo">${itHtml(it)}</div><div class="acts"><button data-act="ddel" data-id="${it.id}">Hapus ${it.type==='poly'?'polygon':it.type==='line'?'garis':'placemark'}</button></div></div>`).openOn(map)}
-function render(){const L2=$('dList');const ps=items.filter(i=>i.type==='poly');
+function render(){const L2=$('dList');{const fp=items.find(i=>i.type==='poly');$('dName').placeholder=fp?fp.name:'Deployment_'+new Date().toISOString().slice(0,10).replace(/-/g,'')}const ps=items.filter(i=>i.type==='poly');
   const tb=ps.reduce((a,i)=>a+(i.s?i.s.nb:0),0);
-  const nl=items.filter(i=>i.type==='line').length;$('dSum').textContent=items.length?`${ps.length} polygon · ${items.length-ps.length-nl} placemark${nl?' · '+nl+' garis':''} · total ${tb.toLocaleString('id-ID')} bangunan di dalam polygon`:'Belum ada polygon atau placemark. Nyalakan tombol Polygon atau Placemark di bagian atas peta.';
+  const nl=items.filter(i=>i.type==='line').length;$('dSum').textContent=items.length?`${ps.length} polygon · ${items.length-ps.length-nl} placemark${nl?' · '+nl+' garis':''} · total ${tb.toLocaleString('id-ID')} bangunan pasti di dalam polygon`:'Belum ada polygon atau placemark. Nyalakan tombol Polygon atau Placemark di bagian atas peta.';
   L2.innerHTML=items.map(it=>`<li data-id="${it.id}"><div class="dh"><span class="sw" style="background:${it.col}"></span><input value="${esc(it.name)}" aria-label="Nama"><button data-d="zoom">Lihat</button><button data-d="del">Hapus</button></div><div class="dm">${itHtml(it)}</div></li>`).join('')}
 $('dList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const it=items.find(i=>i.id==b.closest('li').dataset.id);if(!it)return;
   if(b.dataset.d==='del'){drawL.removeLayer(it.l);items.splice(items.indexOf(it),1);save();render()}
   if(b.dataset.d==='zoom'){if(it.type!=='pin')map.fitBounds(it.l.getBounds(),{maxZoom:18,paddingBottomRight:[0,covB()]});else setViewVis(it.l.getLatLng(),Math.max(map.getZoom(),17));openItem(it)}});
-$('dList').addEventListener('change',e=>{if(e.target.tagName!=='INPUT')return;const it=items.find(i=>i.id==e.target.closest('li').dataset.id);if(it){it.name=e.target.value.trim()||it.name;save()}});
+$('dList').addEventListener('change',e=>{if(e.target.tagName!=='INPUT')return;const it=items.find(i=>i.id==e.target.closest('li').dataset.id);if(it){it.name=e.target.value.trim()||it.name;save();render()}});
 function tbH(){const r=$('dtool').getBoundingClientRect();return r.height?Math.round(r.bottom+10):10}
 function covB(){try{return covPad().b}catch(e){return 0}}
 function save(){try{localStorage.setItem('depItems',JSON.stringify(items.map(i=>({t:i.type,P:i.P,n:i.name,c:i.col}))))}catch(e){}}
@@ -1739,17 +1745,17 @@ function drawTmp(){if(pLine)drawL.removeLayer(pLine);if(pDots)drawL.removeLayer(
   pLine=L.polyline(pv,{color:'#ff3b30',weight:2.5,dashArray:'6 5'}).addTo(drawL);
   pDots=L.layerGroup(pv.map((p,i)=>L.circleMarker(p,{radius:i?5:7,color:'#fff',weight:2,fillColor:'#ff3b30',fillOpacity:1}))).addTo(drawL);msg()}
 function finish(){if(pv.length<3){msg();return}addItem('poly',pv.slice());clearTmp();msg()}
-window.depClick=e=>{if(!on)return false;if(!tool){if(showGrid)cellPop(e.latlng);return true}const ll=[e.latlng.lat,e.latlng.lng];
+window.depClick=e=>{if(!on)return false;if(!tool){if(showGrid){cellPop(e.latlng);return true}return false}const ll=[e.latlng.lat,e.latlng.lng];
   if(tool==='pin'){pinStack.push(addItem('pin',[ll]));return true}
   if(pv.length>=3){const a=map.latLngToContainerPoint(pv[0]),b=map.latLngToContainerPoint(e.latlng);if(a.distanceTo(b)<18){finish();return true}}
   pv.push(ll);drawTmp();return true};
 window.depInfo=null;
-function cellPop(ll){const i=Math.floor(ll.lng/DLON),j=Math.floor(ll.lat/DLAT),k=i+':'+j,n=cellCnt.get(k)||0,cv=covered.has(k);
+function cellPop(ll){const tp=ll.lat.toFixed(6)+', '+ll.lng.toFixed(6);const i=Math.floor(ll.lng/DLON),j=Math.floor(ll.lat/DLAT),k=i+':'+j,n=cellCnt.get(k)||0,nk=cellK.get(k)||0,cv=covered.has(k);
   const bb=[i*DLON,j*DLAT,(i+1)*DLON,(j+1)*DLAT],c=[(j+.5)*DLAT,(i+.5)*DLON];let u=0,a=0,t=0,no=0;odpIn(bb,o=>{no++;u+=+o[4]||0;a+=+o[3]||0;t+=+o[5]||0});
   let best=null;odpIn([c[1]-.005,c[0]-.005,c[1]+.005,c[0]+.005],o=>{const d=m2(c,[o[1],o[2]]);if(!best||d<best[0])best=[d,o]});
   const cat=n>=5&&cv?['Sudah ada ODP','#1f9d62','#fff']:n>=15?['Prioritas','#d6453f','#fff']:n>=5?['Sedang','#e2c20f','#222']:['Rendah','#9aa3a8','#fff'];
   const r=(l,v)=>`<tr><td>${l}</td><td style="text-align:right">${v}</td></tr>`;
-  L.popup({offset:[0,0],autoPanPaddingTopLeft:[10,tbH()],autoPanPaddingBottomRight:[10,covB()+10]}).setLatLng(c).setContent(`<div class="pop"><button class="xclose" data-act="close">Tutup</button><h3>250_${j}_${i}</h3><span style="display:inline-block;background:${cat[1]};color:${cat[2]};font-weight:700;font-size:11px;padding:2px 8px;border-radius:6px">${cat[0]}</span><div class="cc" style="margin:6px 0">${c[0].toFixed(6)}, ${c[1].toFixed(6)}</div><table>${r('Bangunan',n)}${r('Perkiraan rumah ('+PCT+'%)',Math.round(n*PCT/100))}${r('ODP di kotak',no)}${r('Port terpakai',u)}${r('Port tersedia',a)}${r('Total port',t)}${r('Utilisasi',t?Math.round(u/t*100)+'%':'0%')}${r('ODP terdekat',best?esc(best[1][0])+' ('+Math.round(best[0])+' m)':'tidak ada ≤500 m')}</table></div>`).openOn(map)}
+  L.popup({offset:[0,0],autoPanPaddingTopLeft:[10,tbH()],autoPanPaddingBottomRight:[10,covB()+10]}).setLatLng(c).setContent(`<div class="pop"><button class="xclose" data-act="close">Tutup</button><h3>250_${j}_${i}</h3><span style="display:inline-block;background:${cat[1]};color:${cat[2]};font-weight:700;font-size:11px;padding:2px 8px;border-radius:6px">${cat[0]}</span><div class="cc" style="margin:6px 0">${c[0].toFixed(6)}, ${c[1].toFixed(6)}</div><table>${r('Bangunan pasti',n)}${r('Bangunan kemungkinan',nk)}${r('Perkiraan rumah ('+PCT+'%)',Math.round(n*PCT/100))}${r('ODP di kotak',no)}${r('Port terpakai',u)}${r('Port tersedia',a)}${r('Total port',t)}${r('Utilisasi',t?Math.round(u/t*100)+'%':'0%')}${r('ODP terdekat',best?esc(best[1][0])+' ('+Math.round(best[0])+' m)':'tidak ada ≤500 m')}</table><div class="hint" style="margin-top:6px">Titik diketuk: <span class="mono">${tp}</span></div><div class="acts"><button data-act="copy" data-v="${tp}">Salin koordinat</button></div></div>`).openOn(map)}
 function goCoord(){const v=$('dQ').value.trim(),m=v.match(/(-?\d+(?:[.,]\d+)?)\s*[,;\s]\s*(-?\d+(?:[.,]\d+)?)/);
   if(!m){$('dQm').textContent='Tulis koordinat seperti -10.1718, 123.6070';return}
   let a=parseFloat(m[1].replace(',','.')),b=parseFloat(m[2].replace(',','.'));if(Math.abs(a)>90||(a>100&&b<0)){[a,b]=[b,a]}
@@ -1765,9 +1771,10 @@ $('tPoly').onclick=()=>setTool(tool==='poly'?null:'poly');$('tPin').onclick=()=>
 $('tUndo').onclick=()=>{pv.pop();drawTmp()};
 $('tPinUndo').onclick=()=>{let it;while((it=pinStack.pop())&&!items.includes(it));if(it){drawL.removeLayer(it.l);items.splice(items.indexOf(it),1);save();render()}};
 $('tGrid').onclick=()=>{showGrid=!showGrid;btn('tGrid',showGrid);layers()};
-$('tBld').onclick=()=>{showBld=!showBld;btn('tBld',showBld);layers()};
+$('tBld').onclick=()=>{showBld=!showBld;btn('tBld',showBld);$('dtBleg').hidden=!showBld;layers()};
+function ask(m,okOnly){return new Promise(res=>{const w=document.createElement('div');w.id='ryAsk';w.innerHTML=`<div role="dialog" aria-modal="true"><h4>Ryuint</h4><p>${esc(m)}</p><div class="row">${okOnly?'':'<button class="btn ghost" data-a="0" type="button">Batal</button>'}<button class="btn" data-a="1" type="button">OK</button></div></div>`;document.body.appendChild(w);w.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b&&e.target!==w)return;w.remove();res(!!(b&&b.dataset.a==='1'))})})}
 $('cLine').onchange=()=>{showLine=$('cLine').checked;items.filter(i=>i.type==='line').forEach(i=>showLine?i.l.addTo(drawL):drawL.removeLayer(i.l))};
-$('dClr').onclick=()=>{if(!items.length)return;if(!confirm('Hapus semua polygon, garis, dan placemark?'))return;drawL.clearLayers();items.length=0;save();render()};
+$('dClr').onclick=async()=>{if(!items.length)return;if(!await ask('Hapus semua polygon, garis, dan placemark?'))return;drawL.clearLayers();items.length=0;save();render()};
 
 /* ---------- mode on/off ---------- */
 const regSec=[$('qa').closest('#body > div'),$('info'),$('near').closest('#body > div')];
@@ -1778,22 +1785,24 @@ $('bDep').onclick=()=>{on=!on;window.DEPON=on;$('bDep').classList.toggle('on',on
 /* ---------- KML ---------- */
 const xe=s=>String(s).replace(/[<>&'"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;',"'":'&apos;','"':'&quot;'}[c]));
 const kc=(h,a)=>{h=h.replace('#','');return a+h.slice(4,6)+h.slice(2,4)+h.slice(0,2)};
-$('dKml').onclick=()=>{if(!items.length){alert('Belum ada polygon atau placemark untuk disimpan.');return}
+$('dKml').onclick=()=>{if(!items.length){ask('Belum ada polygon, garis, atau placemark untuk disimpan.',true);return}
   const sel=new Map();items.forEach(it=>{const P=it.P,bb=bbOf(P),pb=[bb[0]-.006,bb[1]-.006,bb[2]+.006,bb[3]+.006];
     odpIn(pb,o=>{let d;if(it.type==='poly')d=distPoly([o[1],o[2]],P);else if(it.type==='line'){d=1e12;for(let i=1;i<P.length;i++)d=Math.min(d,segDist([o[1],o[2]],P[i-1],P[i]))}else d=m2(P[0],[o[1],o[2]]);if(d<=500)sel.set(o[0],o)})});
   const occ=['GREEN','YELLOW','RED','BLACK','ANOMALY','ORANGE','GOLIVE'];
-  let k=`<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>Deployment ${new Date().toLocaleDateString('id-ID')}</name>\n`;
+  const d=new Date(),pad=n=>String(n).padStart(2,'0'),def=`Deployment_${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}`;
+  const nm=($('dName').value.trim()||$('dName').placeholder||def).replace(/\.km[lz]$/i,'');const fnm=(nm.replace(/[^\p{L}\p{N} ._-]+/gu,'_').replace(/_+/g,'_').trim()||def)+'.kml';
+  let k=`<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>${xe(nm)}</name>\n`;
   occ.forEach(s=>{k+=`<Style id="o${s}"><IconStyle><color>${kc(SCOL[s]||'#888888','ff')}</color><scale>0.7</scale><Icon><href>http://maps.google.com/mapfiles/kml/shapes/placemark_circle.png</href></Icon></IconStyle><LabelStyle><scale>0.7</scale></LabelStyle></Style>\n`});
   items.forEach(it=>{k+=`<Style id="s${it.id}"><LineStyle><color>${kc(it.col,'ff')}</color><width>2.5</width></LineStyle><PolyStyle><color>${kc(it.col,'33')}</color></PolyStyle><IconStyle><color>${kc(it.col,'ff')}</color><Icon><href>http://maps.google.com/mapfiles/kml/pushpin/wht-pushpin.png</href></Icon></IconStyle></Style>\n`});
   const ps=items.filter(i=>i.type==='poly'),pn=items.filter(i=>i.type==='pin'),pl=items.filter(i=>i.type==='line');
   if(ps.length){k+='<Folder><name>Polygon</name>\n';ps.forEach(it=>{const c=it.P.concat([it.P[0]]).map(p=>`${p[1]},${p[0]},0`).join(' ');
-    k+=`<Placemark><name>${xe(it.name)}</name><description>${xe(it.s?`${it.s.nb} bangunan; luas ${it.s.ha.toFixed(1)} ha; ODP di dalam ${it.s.od} (port tersedia ${it.s.av})`:'')}</description><styleUrl>#s${it.id}</styleUrl><Polygon><outerBoundaryIs><LinearRing><coordinates>${c}</coordinates></LinearRing></outerBoundaryIs></Polygon></Placemark>\n`});k+='</Folder>\n'}
+    k+=`<Placemark><name>${xe(it.name)}</name><description>${xe(it.s?`${it.s.nb} bangunan pasti + ${it.s.nk} kemungkinan; luas ${it.s.ha.toFixed(1)} ha; ODP di dalam ${it.s.od} (port tersedia ${it.s.av})`:'')}</description><styleUrl>#s${it.id}</styleUrl><Polygon><outerBoundaryIs><LinearRing><coordinates>${c}</coordinates></LinearRing></outerBoundaryIs></Polygon></Placemark>\n`});k+='</Folder>\n'}
   if(pl.length){k+='<Folder><name>Garis</name>\n';pl.forEach(it=>{k+=`<Placemark><name>${xe(it.name)}</name><description>${xe('Panjang '+Math.round(lineLen(it.P))+' m')}</description><styleUrl>#s${it.id}</styleUrl><LineString><tessellate>1</tessellate><coordinates>${it.P.map(p=>`${p[1]},${p[0]},0`).join(' ')}</coordinates></LineString></Placemark>\n`});k+='</Folder>\n'}
   if(pn.length){k+='<Folder><name>Placemark</name>\n';pn.forEach(it=>{k+=`<Placemark><name>${xe(it.name)}</name><styleUrl>#s${it.id}</styleUrl><Point><coordinates>${it.P[0][1]},${it.P[0][0]},0</coordinates></Point></Placemark>\n`});k+='</Folder>\n'}
   if(sel.size){k+='<Folder><name>ODP dalam 500 m</name>\n';[...sel.values()].sort((a,b)=>a[0]<b[0]?-1:1).forEach(o=>{
     k+=`<Placemark><name>${xe(o[0])}</name><description>${xe(`STO ${o[7]}; OCC 2 ${o[6]}; port tersedia ${o[3]}, terpakai ${o[4]}, total ${o[5]}`)}</description><styleUrl>#o${occ.includes(o[6])?o[6]:'BLACK'}</styleUrl><ExtendedData><Data name="jenis"><value>ODP</value></Data></ExtendedData><Point><coordinates>${o[2]},${o[1]},0</coordinates></Point></Placemark>\n`});k+='</Folder>\n'}
   k+='</Document></kml>';
-  const d=new Date(),pad=n=>String(n).padStart(2,'0'),fn=`Deployment_${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}.kml`;
+  const fn=fnm;
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([k],{type:'application/vnd.google-earth.kml+xml'}));a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);
   st(`KML tersimpan: ${ps.length} polygon, ${pl.length} garis, ${pn.length} placemark, ${sel.size} ODP.`);setTimeout(()=>st(''),4000)};
 async function unzipKml(buf){const v=new DataView(buf),u=new Uint8Array(buf);let e=-1;for(let i=u.length-22;i>=Math.max(0,u.length-65557);i--)if(v.getUint32(i,true)===0x06054b50){e=i;break}
