@@ -757,7 +757,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 .dlist .pno{min-width:18px;height:18px;border-radius:9px;background:#111418;color:#fff;box-shadow:0 0 0 1.5px #fff,0 0 0 2.5px #111418;font-size:10px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex:none;padding:0 4px;box-sizing:border-box}
 .dlist .sw{width:10px;height:10px;border-radius:3px;flex:none}
 #map.drawing{cursor:crosshair}
-#map.drawing .leaflet-overlay-pane canvas,#map.drawing .leaflet-marker-pane{pointer-events:none}
+#map.drawing .leaflet-overlay-pane canvas,#map.drawing .leaflet-marker-pane,#map.drawing .leaflet-odpMk-pane{pointer-events:none}#map.odp-hov{cursor:pointer}.leaflet-odpTop-pane canvas{pointer-events:none!important}
 .dpin{width:32px;height:32px;margin:-32px 0 0 -16px}
 .qring{width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;border:3px solid #ff3b30;box-shadow:0 0 0 2px #fff,inset 0 0 0 2px #fff;background:rgba(255,59,48,.12)}
 .dinfo{margin:6px 0;font-size:12px;line-height:1.45}
@@ -1099,6 +1099,20 @@ const SRNG={"BLACK": [0.0, 0.0], "GREEN": [3.13, 40.0], "YELLOW": [41.18, 80.0],
 const $=id=>document.getElementById(id);
 
 const map=L.map('map',{preferCanvas:true,zoomControl:false,attributionControl:true}).setView([-10.17,123.6],9);
+map.createPane('odpTop').style.zIndex=640;map.getPane('odpTop').style.pointerEvents='none';
+map.createPane('odpMk').style.zIndex=645;
+const odpR=L.canvas({pane:'odpTop',padding:.5,tolerance:L.Browser.touch?4:1});
+/* ketukan di titik ODP selalu menang, walau ada tiang/ikon lain di bawahnya */
+(function(){const C=map.getContainer();
+  const hit=e=>{if(C.classList.contains('drawing')||!odpR._map)return null;const r=C.getBoundingClientRect();if(e.clientX<r.left||e.clientY<r.top||e.clientX>r.right||e.clientY>r.bottom)return null;
+    if(e.target.closest&&e.target.closest('.leaflet-popup,.leaflet-control,.leaflet-odpMk-pane,#ctrl,#dtool,.fab,button,input,select,label'))return null;
+    const pt=map.mouseEventToLayerPoint(e);let best=null,bd=1e9;
+    for(const id in odpR._layers){const l=odpR._layers[id];if(!l._o||!l._point||!l._containsPoint||!l._containsPoint(pt))continue;const d=pt.distanceTo(l._point);if(d<=bd){bd=d;best=l}}
+    return best};
+  C.addEventListener('click',e=>{const l=hit(e);if(!l)return;e.stopPropagation();e.preventDefault();
+    const ll=l.getLatLng();l.fire('click',{latlng:ll,layerPoint:map.latLngToLayerPoint(ll),containerPoint:map.latLngToContainerPoint(ll),originalEvent:e},true)},true);
+  let rq=0;C.addEventListener('mousemove',e=>{if(rq)return;rq=requestAnimationFrame(()=>{rq=0;C.classList.toggle('odp-hov',!!hit(e))})});
+})();
 L.control.zoom({position:'bottomright'}).addTo(map);
 const osm=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:20,maxNativeZoom:19,attribution:'© OpenStreetMap'});
 const sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:20,maxNativeZoom:17,attribution:'Esri World Imagery'});
@@ -1194,7 +1208,7 @@ const passProg=(n,f)=>!f||(f==='beta'?isBeta(n):f==='non'?!isBeta(n):f==='ni'?!!
 const fmtD=s=>{if(!s)return '-';const a=s.split('-');return +a[2]+' '+BLN[+a[1]-1]+' '+a[0]};
 function odpMarker(o){
   const [name,lat,lon,av,us,tot,st,sto,oc]=o;
-  const m=L.circleMarker([lat,lon],{radius:6,weight:1.5,color:'#fff',fillColor:SCOL[st]||'#888',fillOpacity:.95,bubblingMouseEvents:false});
+  const m=L.circleMarker([lat,lon],{radius:6,weight:1.5,color:'#fff',fillColor:SCOL[st]||'#888',fillOpacity:1,bubblingMouseEvents:false,renderer:odpR});
   m.bindPopup(()=>popup({name,lat,lon,beta:isBeta(name),rows:odpRows(o),det:1}));
   m._o=o;return m;
 }
@@ -1396,12 +1410,12 @@ function rebuild(){
   const lopList=base.filter(o=>lopOK(o[0],fl,ft));
   const list=(lopSel.length&&$('cOther').checked)?base:lopList;
   lastLop=(lopSel.length||fl)?lopList:[];lastWil=WS.on?list:[];
-  odpLayer=$('cClu').checked?L.markerClusterGroup({chunkedLoading:true,iconCreateFunction:clusterIcon,showCoverageOnHover:false,maxClusterRadius:50,disableClusteringAtZoom:17}):L.layerGroup();
+  odpLayer=$('cClu').checked?L.markerClusterGroup({chunkedLoading:true,clusterPane:'odpMk',iconCreateFunction:clusterIcon,showCoverageOnHover:false,maxClusterRadius:50,disableClusteringAtZoom:17}):L.layerGroup();
   const ms=list.map(odpMarker);
   odpLayer.addLayers?odpLayer.addLayers(ms):ms.forEach(m=>odpLayer.addLayer(m));
   if(ringLayer){map.removeLayer(ringLayer);ringLayer=null}
   const nb=lopSel.length?lopNear(base,lopList):{list:[]};
-  if(lopSel.length&&!$('cClu').checked){ringLayer=L.layerGroup();lopList.forEach(o=>{const e=LP[o[0]]||[];lopSel.filter(p=>e.some(x=>x[0]===p)).forEach((p,k)=>L.circleMarker([o[1],o[2]],{radius:11+k*4,weight:3,color:lopCol[p],fill:false,opacity:.95,interactive:false}).addTo(ringLayer))});if($('cOther').checked)nb.list.forEach(o=>L.circleMarker([o[1],o[2]],{radius:9,weight:2,color:'#37474f',dashArray:'3 4',fill:false,opacity:.9,interactive:false}).addTo(ringLayer));if($('cOdp').checked)ringLayer.addTo(map)}
+  if(lopSel.length&&!$('cClu').checked){ringLayer=L.layerGroup();lopList.forEach(o=>{const e=LP[o[0]]||[];lopSel.filter(p=>e.some(x=>x[0]===p)).forEach((p,k)=>L.circleMarker([o[1],o[2]],{renderer:odpR,radius:11+k*4,weight:3,color:lopCol[p],fill:false,opacity:.95,interactive:false}).addTo(ringLayer))});if($('cOther').checked)nb.list.forEach(o=>L.circleMarker([o[1],o[2]],{radius:9,weight:2,color:'#37474f',dashArray:'3 4',fill:false,opacity:.9,interactive:false}).addTo(ringLayer));if($('cOdp').checked)ringLayer.addTo(map)}
   if($('cOdp').checked)odpLayer.addTo(map);
   odpCount=list.length;$('count').textContent=`${list.length.toLocaleString('id-ID')} ODP · ${siteCount} site`;
   {const cn={};list.forEach(o=>{cn[o[6]]=(cn[o[6]]||0)+1});$('legend').innerHTML=occs.map(s=>`<span><i class="dot" style="background:${SCOL[s]}"></i>${s} · ${(cn[s]||0).toLocaleString('id-ID')}</span>`).join('')}
@@ -1775,7 +1789,7 @@ const PINC='#111418';const pinIcon=n=>L.divIcon({className:'',html:`<svg class="
 function addItem(type,P,name,col,silent){const it={id:seq++,type,P,name:name||(({poly:'Polygon ',pin:'NEW ODP ',line:'Garis '})[type]+(items.filter(x=>x.type===type).length+1)),col:col||COLS[(items.length)%COLS.length]};
   if(type==='poly'){it.l=L.polygon(P,{color:it.col,weight:2.5,fillOpacity:.12}).addTo(drawL)}
   else if(type==='line'){it.l=L.polyline(P,{color:it.col,weight:4,opacity:.9});if(showLine)it.l.addTo(drawL)}
-  else{it.l=L.marker(P[0],{icon:pinIcon(items.filter(x=>x.type==='pin').length+1),draggable:true}).addTo(drawL);it.l.on('dragend',()=>{const g=it.l.getLatLng();it.P=[[g.lat,g.lng]];save();render()})}
+  else{it.l=L.marker(P[0],{icon:pinIcon(items.filter(x=>x.type==='pin').length+1),draggable:true,pane:'odpMk'}).addTo(drawL);it.l.on('dragend',()=>{const g=it.l.getLatLng();it.P=[[g.lat,g.lng]];save();render()})}
   it.l.on('click',ev=>{if(tool)return;L.DomEvent.stop(ev);openItem(it)});
   items.push(it);if(type==='poly')stats(it).then(()=>{render()});if(!silent){save();render()}return it}
 function itHtml(it){return it.type==='poly'?polyHtml(it):it.type==='line'?lineHtml(it):pinHtml(it)}
@@ -1983,7 +1997,7 @@ function build(s){unbuild(s);s.ly={};Object.keys(show).forEach(k=>s.ly[k]=(k==='
     if(f.k==='poly')l=L.polygon(f.P,{color:pc,weight:2.5,fillOpacity:.15});
     else if(f.k==='kab')l=L.polyline(f.P,{color:f.c||'#2962ff',weight:3.5,opacity:.95});
     else if(f.k==='hh')l=L.circleMarker(f.P[0],{radius:3.5,color:'#fff',weight:1,fillColor:'#00b8d4',fillOpacity:1});
-    else l=L.marker(f.P[0],{icon:icon(f.k,plbl(f)),keyboard:false});
+    else l=L.marker(f.P[0],{icon:icon(f.k,plbl(f)),keyboard:false,pane:f.k==='odp'?'odpMk':'markerPane'});
     l.on('click',ev=>{if($('map').classList.contains('drawing'))return;L.DomEvent.stop(ev);L.popup({offset:[0,f.P.length===1&&f.k!=='hh'?-10:0],autoPanPaddingTopLeft:[10,(()=>{const r=$('dtool').getBoundingClientRect();return r.height?Math.round(r.bottom+10):10})()],autoPanPaddingBottomRight:[10,((covPad().b)||0)+10]}).setLatLng(f.P.length===1?f.P[0]:ev.latlng).setContent(popF(s,f)).openOn(map)});
     if(s.ly[f.k].push)s.ly[f.k].push(l);else s.ly[f.k].addLayer(l)});
   const all=s.f.flatMap(f=>f.P);s.bb=all.length?L.latLngBounds(all):null;s.lbl=null;
