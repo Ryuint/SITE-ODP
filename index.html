@@ -725,7 +725,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 .klist .km{color:var(--muted);margin-top:4px;line-height:1.5}
 .klist li.off{opacity:.55}
 .klbl{white-space:nowrap;font:700 11px Poppins,sans-serif;color:#fff;padding:2px 7px;border-radius:7px;box-shadow:0 1px 3px rgba(0,0,0,.4);transform:translate(-50%,-100%);display:inline-block}
-.kic{position:relative}.kic svg{display:block}
+.gone{display:none!important}.kic{position:relative}.kic svg{display:block}
 .kic span{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:1px;font:700 10px Poppins,sans-serif;color:#fff;text-shadow:0 0 2px #000,0 0 2px #000,0 0 3px #000;white-space:nowrap;pointer-events:none}
 .kring{position:absolute;left:-14px;top:-14px;width:28px;height:28px;border-radius:50%;border:3px solid;box-shadow:0 0 0 1.5px #fff;box-sizing:border-box}
 .kring-t{position:absolute;left:14px;top:-22px;white-space:nowrap;font:700 10px Poppins,sans-serif;color:#fff;padding:1px 6px;border-radius:6px;box-shadow:0 1px 3px rgba(0,0,0,.4)}
@@ -1043,13 +1043,13 @@ button.ghost{border:1.5px solid var(--line);background:transparent}
         <label class="depHide"><input type="checkbox" id="cLine" checked> Garis KML</label>
         <label class="kTg depHide"><input type="checkbox" data-k="poly" checked> Polygon KML</label>
         <label class="kTg depHide"><input type="checkbox" data-k="odp" checked> ODP usulan</label>
-        <label class="kTg depHide"><input type="checkbox" data-k="cat" checked> Catuan</label>
+        <label class="kTg depHide"><input type="checkbox" data-k="cat"> Catuan</label>
         <label class="kTg depHide"><input type="checkbox" data-k="te" checked> TE</label>
         <label class="kTg depHide"><input type="checkbox" data-k="tn" checked> TN</label>
-        <label class="kTg depHide"><input type="checkbox" data-k="cl" checked> CL</label>
-        <label class="kTg depHide"><input type="checkbox" data-k="slek" checked> SLEK</label>
+        <label class="kTg depHide"><input type="checkbox" data-k="cl"> CL</label>
+        <label class="kTg depHide"><input type="checkbox" data-k="slek"> SLEK</label>
         <label class="kTg depHide"><input type="checkbox" data-k="hh" checked> Calang/HH</label>
-        <label class="kTg depHide"><input type="checkbox" data-k="kab" checked> Kabel AC-OF</label>
+        <label class="kTg depHide"><input type="checkbox" data-k="kab" checked> Kabel/garis</label>
       </div>
     </div>
     <div class="fgrid">
@@ -1907,7 +1907,7 @@ $('dFile').onchange=async()=>{const f=$('dFile').files[0];$('dFile').value='';if
     st(np||nn||nl?`Impor ${f.name}: ${np} polygon, ${nl} garis, ${nn} placemark.`:`Tidak ada polygon/placemark di ${f.name}.`);setTimeout(()=>st(''),5000)}
   catch(err){st('Gagal membaca file. Pastikan formatnya .kml atau .kmz.')}};
 
-window.depAdd=(a,b,c)=>addItem(a,b,c,undefined,true);window.depRender=()=>{save();render()};window.depUnzip=unzipKml;
+window.depAdd=(a,b,c)=>addItem(a,b,c,undefined,true);window.depRender=()=>{save();render()};window.depUnzip=unzipKml;window.depAsk=ask;window.depItemsN=()=>items.length;window.depClearItems=()=>{drawL.clearLayers();items.length=0;save();render()};
 restore();
 })();
 /* ===== KML: impor per file + LOP Drive (khusus mode DEP) ===== */
@@ -1916,7 +1916,7 @@ const LOPURL='https://script.google.com/macros/s/AKfycbw7hyqkXHudpJqI8fmhWIMzmJy
 const KCOL=['#ff9800','#e040fb','#ffeb3b','#00e5ff','#ff5252','#b2ff59','#ff80ab','#ffd180'];
 const CATN={poly:'polygon',odp:'ODP usulan',cat:'catuan',te:'TE',tn:'TN',cl:'CL',slek:'SLEK',hh:'calang/HH',kab:'kabel',lain:'titik lain'};
 const PT=['te','tn','odp','cl','slek','cat','hh'];
-const show={poly:1,odp:1,cat:1,te:1,tn:1,cl:1,slek:1,hh:1,kab:1,lain:1};
+const show={poly:1,odp:1,cat:0,te:1,tn:1,cl:0,slek:0,hh:1,kab:1,lain:1};
 const m2=(a,b)=>{const dx=(b[1]-a[1])*111320*Math.cos(a[0]*Math.PI/180),dy=(b[0]-a[0])*111320;return Math.sqrt(dx*dx+dy*dy)};
 const lenOf=P=>{let d=0;for(let i=1;i<P.length;i++)d+=m2(P[i-1],P[i]);return d};
 const fmtM=d=>d>=1000?(d/1000).toLocaleString('id-ID',{maximumFractionDigits:2})+' km':Math.round(d)+' m';
@@ -1928,12 +1928,12 @@ const POLE=(c,o)=>`<path d="M7 21V3M2 4.5h10M3.5 8h7" stroke="${o}" stroke-width
 const ICO={
  te:svgI(14,22,POLE('#fff','#111')),
  tn:svgI(14,22,POLE('#e53935','#fff')),
- odp:svgI(20,20,'<path d="M10 1.5l2.6 5.5 6 .7-4.4 4.1 1.2 5.9L10 14.8l-5.4 2.9 1.2-5.9L1.4 7.7l6-.7z" fill="#fff" stroke="#263238" stroke-width="1.6" stroke-linejoin="round"/>'),
+ odp:'<svg width="27" height="27" viewBox="-.5 -.5 21 21"><path d="M10 1.5l2.6 5.5 6 .7-4.4 4.1 1.2 5.9L10 14.8l-5.4 2.9 1.2-5.9L1.4 7.7l6-.7z" fill="#fff" stroke="#1c2529" stroke-width="2.1" stroke-linejoin="round"/></svg>',
  cat:svgI(18,16,'<path d="M9 1.5L17 14.5H1z" fill="#d50000" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/>'),
  cl:svgI(16,16,'<rect x="2" y="2" width="12" height="12" rx="2" fill="#ff6d00" stroke="#fff" stroke-width="1.6"/><path d="M5 5l6 6M11 5l-6 6" stroke="#fff" stroke-width="1.6"/>'),
  slek:svgI(18,18,'<circle cx="9" cy="9" r="7" fill="none" stroke="#fff" stroke-width="4"/><circle cx="9" cy="9" r="7" fill="none" stroke="#00897b" stroke-width="2"/><circle cx="9" cy="9" r="3.5" fill="none" stroke="#00897b" stroke-width="2"/>'),
  lain:svgI(12,12,'<circle cx="6" cy="6" r="4" fill="#9e9e9e" stroke="#fff" stroke-width="1.5"/>')};
-const ISZ={te:[14,22,7,21],tn:[14,22,7,21],odp:[20,20,10,10],cat:[18,16,9,9],cl:[16,16,8,8],slek:[18,18,9,9],lain:[12,12,6,6]};
+const ISZ={te:[14,22,7,21],tn:[14,22,7,21],odp:[27,27,13.5,13.5],cat:[18,16,9,9],cl:[16,16,8,8],slek:[18,18,9,9],lain:[12,12,6,6]};
 const icon=(k,lbl)=>{const s=ISZ[k];return L.divIcon({className:'kic',html:ICO[k]+(lbl?`<span>${esc(lbl)}</span>`:''),iconSize:[s[0],s[1]],iconAnchor:[s[2],s[3]]})};
 const plbl=f=>f.k==='te'||f.k==='tn'?(f.nm&&f.nm.toUpperCase()!==f.k.toUpperCase()?f.nm:f.k.toUpperCase()):'';
 
@@ -2007,7 +2007,8 @@ function apply(s){const d=!!window.DEPON,vis=d&&s.on&&(s.kind==='imp'||((s.kind=
   Object.keys(s.ly).forEach(k=>{const v=vis&&show[k];if(v)grp.addLayer(s.ly[k]);else grp.removeLayer(s.ly[k])});
   if(s.lbl){if(vis)grp.addLayer(s.lbl);else grp.removeLayer(s.lbl)}}
 const applyAll=()=>{sets.forEach(apply);if(window.DEPON&&cmp)cmpL.addTo(map);else map.removeLayer(cmpL)};
-document.querySelectorAll('.kTg input').forEach(c=>c.onchange=()=>{show[c.dataset.k]=c.checked?1:0;applyAll()});
+document.querySelectorAll('.kTg input').forEach(c=>c.onchange=()=>{show[c.dataset.k]=c.checked?1:0;applyAll();if(c.dataset.k==='kab'&&$('cLine').checked!==c.checked){$('cLine').checked=c.checked;$('cLine').onchange()}});
+$('cLine').closest('label').classList.add('gone');
 function zoomTo(s){if(!s.bb)return;const cp=covPad();map.fitBounds(s.bb,{maxZoom:18,paddingTopLeft:[(cp.l||0)+10,10],paddingBottomRight:[10,(cp.b||0)+10]})}
 function kMsg(t){const e=$('dtSt');if(!e)return;e.textContent=t;setTimeout(()=>{if(e.textContent===t)e.textContent=''},6000)}
 
@@ -2080,6 +2081,13 @@ try{(JSON.parse(localStorage.getItem('depKml')||'[]')).forEach(o=>{try{
   if(o.f)addImpF(o.n,o.f.map(x=>({id:fid++,k:x.k,P:x.P,nm:x.n||'',ds:x.d||'',c:x.c})),o.o,o.c,o.e);
   else if(o.t)addImpF(o.n,parseKml(o.t).f,o.o)}catch(e){}})}catch(e){}
 renderImp();
+$('dClr').onclick=async()=>{const n1=window.depItemsN(),im=sets.filter(s=>s.kind==='imp'),n2=im.length;
+  if(!n1&&!n2){kMsg('Belum ada gambar atau KML impor untuk dihapus.');return}
+  const t=[n1?`${n1} gambar (polygon/placemark)`:'',n2?`${n2} KML yang diimpor`:''].filter(Boolean).join(' dan ');
+  if(!await window.depAsk(`Hapus semua ${t}? Layer LOP dari Drive tidak ikut terhapus.`))return;
+  if(n1)window.depClearItems();
+  if(n2){endCmp();im.forEach(s=>{s.on=false;apply(s);unbuild(s);sets.splice(sets.indexOf(s),1)});saveImp();renderImp()}
+  kMsg('Semua sudah dihapus.')};
 
 /* ---------- LOP dari Drive ---------- */
 let lopOn=false,lUs=true,lVe=true,LIST=null,busy=false,U0=null,V0=null;
