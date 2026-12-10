@@ -685,8 +685,8 @@ svg.leaflet-image-layer.leaflet-interactive path {
 [hidden]{display:none!important}
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:14px;overflow:hidden}
-#map{position:absolute;inset:0;background:var(--bg)}
-.leaflet-container{font-family:var(--sans);background:var(--bg)}
+#map{position:absolute;inset:0;background:#e9e7e2}
+.leaflet-container{font-family:var(--sans);background:#e9e7e2}
 .panel{position:absolute;z-index:500;background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:10px;box-shadow:0 4px 18px rgba(0,0,0,.18)}
 #ctrl{top:max(12px,env(safe-area-inset-top,0px));left:max(12px,env(safe-area-inset-left,0px));width:340px;max-width:calc(100% - 24px);max-height:calc(100% - 24px);display:flex;flex-direction:column}
 #ctrl header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line)}
@@ -1117,7 +1117,7 @@ L.control.zoom({position:'bottomright'}).addTo(map);
 const osm=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:20,maxNativeZoom:19,attribution:'© OpenStreetMap'});
 const sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:20,maxNativeZoom:17,attribution:'Esri World Imagery'});
 let base=osm.addTo(map),errs=0;
-[osm,sat].forEach(t=>{t.on('tileload',()=>{$('tilewarn').hidden=true});t.on('tileerror',()=>{if(++errs>6)$('tilewarn').hidden=false})});
+[osm,sat].forEach(t=>{t.on('tileload',()=>{$('tilewarn').hidden=true});t.on('tileerror',e=>{if(t===osm&&e.tile&&!e.tile.dataset.fb){const c=e.coords,z=Math.min(c.z,19);e.tile.dataset.fb='1';if(!window._esriAttr){window._esriAttr=1;map.attributionControl.addAttribution('Jalan cadangan © Esri')}e.tile.src='https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/'+z+'/'+c.y+'/'+c.x;return}if(++errs>6)$('tilewarn').hidden=false})});
 const GKEY='AIzaSyAG48wKU16eAWh3LOR5Fdy9nMSPiDP6sjU';let gsat=null;
 function setBase(l){map.removeLayer(base);base=l;base.addTo(map).bringToBack();$('bSat').classList.toggle('on',base!==osm)}
 async function gSession(){try{const c=JSON.parse(localStorage.getItem('gts2')||'null');if(c&&c.e*1000>Date.now()+36e5)return c.s}catch(e){}
