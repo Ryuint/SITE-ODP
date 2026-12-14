@@ -2150,22 +2150,31 @@ vis();
 try{if(localStorage.getItem('odpMin')==='1')setMin(true)}catch(e){}
 (function(){
   /* jangkauan darat 250 m: dihitung satu per satu lewat Valhalla (OSM), antre 1 permintaan/detik, maks 50 titik, tidak disimpan */
-  const MAX=50,URL='https://valhalla1.openstreetmap.de/isochrone',COL={odp:'#00acc1',pin:'#7c4dff'};
+  const MAX=50,D=250,INV=70368744177663,URL='https://valhalla1.openstreetmap.de/expansion',COL={odp:'#00acc1',pin:'#7c4dff'};
   map.createPane('isoP').style.zIndex=387;map.getPane('isoP').style.pointerEvents='none';
   const S=new Map(),Q=[];let busy=false,last=0;
   const key=(a,b)=>a.toFixed(6)+','+b.toFixed(6);
+  const dm=(p,q)=>Math.hypot((q[0]-p[0])*111320*Math.cos(p[1]*Math.PI/180),(q[1]-p[1])*110574);
+  const plen=q=>{let s=0;for(let i=1;i<q.length;i++)s+=dm(q[i-1],q[i]);return s};
+  const sub=(q,s0,s1)=>{const o=[];let acc=0;for(let i=1;i<q.length;i++){const a=q[i-1],b=q[i],l=dm(a,b)||1e-9;
+      if(acc+l>=s0&&acc<=s1){const t0=Math.max(0,(s0-acc)/l),t1=Math.min(1,(s1-acc)/l),P=t=>[a[1]+(b[1]-a[1])*t,a[0]+(b[0]-a[0])*t];if(!o.length)o.push(P(t0));if(t1>t0||s0===s1&&!o.length)o.push(P(t1))}acc+=l}return o};
   const bar=()=>{const n=[...S.values()].filter(v=>v.l).length,w=Q.length+(busy?1:0);$('isoBar').hidden=!(n||w);
-    $('isoTxt').textContent='Jangkauan darat 250 m: '+n+' titik'+(w?' · menghitung '+w+'…':'')+(n>=MAX?' (maks '+MAX+')':'')};
+    $('isoTxt').textContent='Jangkauan darat 250 m (menyusuri jalan): '+n+' titik'+(w?' · menghitung '+w+'…':'')+(n>=MAX?' (maks '+MAX+')':'')};
   window.isoBtn=(a,b,n,k)=>{const s=S.get(key(a,b));const t=!s?'Jangkauan darat 250 m':s.l?'Hapus jangkauan darat':'Menghitung jangkauan…';
     return `<button class="g full iso" data-act="iso" data-k="${k}" data-lat="${a}" data-lon="${b}" data-name="${esc(n||'')}">${t}</button>`};
   async function run(){if(busy||!Q.length)return;busy=true;const it=Q.shift();bar();
     const wait=Math.max(0,1100-(Date.now()-last));if(wait)await new Promise(r=>setTimeout(r,wait));last=Date.now();
     try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),20000);
-      const r=await fetch(URL,{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({locations:[{lat:it.a,lon:it.b}],costing:'pedestrian',contours:[{distance:.25}],polygons:true,generalize:2})});clearTimeout(to);
+      const r=await fetch(URL,{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({locations:[{lat:it.a,lon:it.b}],costing:'pedestrian',contours:[{distance:.25}],action:'isochrone',expansion_properties:['distance','pred_edge_id']})});clearTimeout(to);
       if(!r.ok)throw new Error('HTTP '+r.status);const j=await r.json();
-      if(S.get(it.k)===it){const c=COL[it.kind]||COL.odp;
-        it.l=L.geoJSON(j,{pane:'isoP',interactive:false,style:{color:c,weight:2,opacity:.95,fillColor:c,fillOpacity:.18}}).addTo(map);
-        it.m=L.circleMarker([it.a,it.b],{pane:'isoP',interactive:false,radius:3,color:c,weight:2,fillOpacity:1}).addTo(map)}}
+      if(S.get(it.k)===it){const c=COL[it.kind]||COL.odp,g=L.layerGroup(),lines=[],snaps=[];
+        for(const f of (j.features||[])){const q=f.geometry&&f.geometry.coordinates;if(!q||q.length<2)continue;const len=plen(q),dE=+f.properties.distance,org=f.properties.pred_edge_id===INV||dE<len-1;
+          let s0,s1;if(org){s0=Math.max(0,len-dE);s1=Math.min(len,s0+D);snaps.push(sub(q,s0,s0)[0])}else{const dS=dE-len;if(dS>=D)continue;s0=0;s1=Math.min(len,D-dS)}
+          const ln=sub(q,s0,s1);if(ln.length>1)lines.push(ln)}
+        if(!lines.length)throw new Error('kosong');
+        lines.forEach(ln=>{L.polyline(ln,{pane:'isoP',interactive:false,color:'#fff',weight:8,opacity:.55,lineCap:'round'}).addTo(g);L.polyline(ln,{pane:'isoP',interactive:false,color:c,weight:4.5,opacity:.95,lineCap:'round'}).addTo(g)});
+        snaps.slice(0,1).forEach(s=>L.polyline([[it.a,it.b],s],{pane:'isoP',interactive:false,color:c,weight:2,dashArray:'4 4',opacity:.9}).addTo(g));
+        it.l=g.addTo(map);it.m=L.circleMarker([it.a,it.b],{pane:'isoP',interactive:false,radius:3,color:c,weight:2,fillOpacity:1}).addTo(map)}}
     catch(e){S.delete(it.k);msg('Gagal menghitung jangkauan darat untuk '+(it.n||'titik ini')+'. Coba lagi sebentar.')}
     busy=false;bar();upd(it.k);run()}
   function msg(t){let w=document.getElementById('gqn');if(!w){w=document.createElement('div');w.id='gqn';w.style.cssText='position:absolute;z-index:900;left:50%;bottom:24px;transform:translateX(-50%);max-width:min(92vw,420px);background:#111418;color:#fff;font-size:12px;line-height:1.4;padding:9px 12px;border-radius:10px;box-shadow:0 4px 14px rgba(0,0,0,.3);text-align:center';document.body.appendChild(w)}w.textContent=t;w.hidden=false;clearTimeout(w._t);w._t=setTimeout(()=>{w.hidden=true},6000)}
