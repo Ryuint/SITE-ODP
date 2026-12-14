@@ -1848,9 +1848,11 @@ function goCoord(){const v=$('dQ').value.trim(),m=v.match(/(-?\d+(?:[.,]\d+)?)\s
   if(!m){$('dQm').textContent='Tulis koordinat seperti -10.1718, 123.6070';return}
   let a=parseFloat(m[1].replace(',','.')),b=parseFloat(m[2].replace(',','.'));if(Math.abs(a)>90||(a>100&&b<0)){[a,b]=[b,a]}
   if(!(a>=-90&&a<=90&&b>=-180&&b<=180)){$('dQm').textContent='Koordinat tidak valid.';return}
-  $('dQm').textContent='';if(innerWidth<=620&&!$('ctrl').classList.contains('min'))setMin(true);setViewVis(L.latLng(a,b),Math.max(map.getZoom(),17));
+  $('dQm').textContent='';if(innerWidth<=620&&!$('ctrl').classList.contains('min'))setMin(true);{const z=Math.max(map.getZoom(),17),cp=covPad(),sz=map.getSize(),y0=Math.max(0,tbH()-$('map').getBoundingClientRect().top),
+    tx=cp.l+(sz.x-cp.l)/2,ty=(y0+sz.y-cp.b)/2,c=map.project([a,b],z).subtract([tx-sz.x/2,ty-sz.y/2]);
+    map.closePopup();map.stop();map.setView(map.unproject(c,z),z,{animate:false})}
   if(qm)drawL.removeLayer(qm);qm=L.marker([a,b],{pane:'depQ',interactive:false,keyboard:false,icon:L.divIcon({className:'',html:'<div class="qring"></div>',iconSize:[0,0]})}).addTo(drawL);
-  L.popup({offset:[0,-6],autoPanPaddingTopLeft:[10,tbH()]}).setLatLng([a,b]).setContent(`<div class="pop"><button class="xclose" data-act="close">Tutup</button><h3>Hasil pencarian</h3><div class="cc">${a.toFixed(6)}, ${b.toFixed(6)}</div><div class="acts"><button data-act="dpin" data-lat="${a}" data-lon="${b}">Tambah placemark di sini</button></div></div>`).openOn(map)}
+  L.popup({offset:[0,-6],autoPan:false}).setLatLng([a,b]).setContent(`<div class="pop"><button class="xclose" data-act="close">Tutup</button><h3>Hasil pencarian</h3><div class="cc">${a.toFixed(6)}, ${b.toFixed(6)}</div><div class="acts"><button data-act="dpin" data-lat="${a}" data-lon="${b}">Tambah placemark di sini</button></div></div>`).openOn(map)}
 let qm=null;$('dGo').onclick=goCoord;$('dQ').addEventListener('keydown',e=>{if(e.key==='Enter')goCoord()});
 map.getContainer().addEventListener('click',e=>{const d=e.target.closest&&e.target.closest('[data-act="ddel"]');if(d){const it=items.find(i=>i.id==d.dataset.id);if(it){drawL.removeLayer(it.l);items.splice(items.indexOf(it),1);save();render()}map.closePopup();return}const b=e.target.closest&&e.target.closest('[data-act="dpin"]');if(!b)return;addItem('pin',[[+b.dataset.lat,+b.dataset.lon]]);if(qm){drawL.removeLayer(qm);qm=null}map.closePopup()});
 $('dPct').value=PCT;$('dPctV').textContent=PCT+'%';
