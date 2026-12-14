@@ -1136,7 +1136,7 @@ async function satOn(){
     if(!gsat){const GZ=17;let ok=0,fail=0,bad=0,streak=0;const GU=(z,x,y)=>'https://tile.googleapis.com/v1/2dtiles/'+z+'/'+x+'/'+y+'?session='+s+'&key='+GKEY,EU=(z,x,y)=>'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/'+z+'/'+y+'/'+x;
       let act=0;const Q=[];const run=()=>{while(act<6&&Q.length){const f=Q.shift();act++;let r=0;f(()=>{if(r)return;r=1;act--;run()})}};
       const GT=L.TileLayer.extend({createTile(c,done){const cv=document.createElement('canvas');cv.width=cv.height=256;const g=cv.getContext('2d');let fin=false;const end=()=>{if(!fin){fin=true;done(null,cv)}};
-        const esri=(z=Math.min(c.z,19))=>{const d=c.z-z,k=1<<d,im=new Image();im.onload=()=>{const w=256/k;g.drawImage(im,(c.x&(k-1))*w,(c.y&(k-1))*w,w,w,0,0,256,256);end()};im.onerror=()=>{d<5&&z>3?esri(z-1):end()};im.src=EU(z,c.x>>d,c.y>>d)+'?blankTile=false'};
+        const esri=(z=Math.min(c.z,19),plain)=>{const d=c.z-z,k=1<<d,im=new Image(),to=setTimeout(()=>{im.onload=im.onerror=null;im.src='';nx()},12000),nx=()=>{if(plain)return end();z>17?esri(z-1):esri(Math.min(z,17),1)};im.onload=()=>{clearTimeout(to);const w=256/k;g.drawImage(im,(c.x&(k-1))*w,(c.y&(k-1))*w,w,w,0,0,256,256);end()};im.onerror=()=>{clearTimeout(to);nx()};im.src=EU(z,c.x>>d,c.y>>d)+(z>17&&!plain?'?blankTile=false':'')};
         const giveUp=()=>{if(base===gsat){try{localStorage.removeItem('gts2')}catch(e){}gsMsg('Esri');setBase(sat);qNote()}};
         const tryG=(z,att)=>{if(base!==gsat&&ok)return esri();Q.push(rel=>{const d=c.z-z,k=1<<d,x=c.x>>d,y=c.y>>d,ac=new AbortController(),to=setTimeout(()=>ac.abort(),10000);
           fetch(GU(z,x,y),{signal:ac.signal}).then(async r=>{clearTimeout(to);
