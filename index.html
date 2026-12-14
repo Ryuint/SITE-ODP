@@ -756,6 +756,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 .dlist button{border:0;background:transparent;color:var(--accent);font:inherit;font-weight:600;cursor:pointer;padding:2px 4px}
 .dlist .pno{min-width:18px;height:18px;border-radius:9px;background:#111418;color:#fff;box-shadow:0 0 0 1.5px #fff,0 0 0 2.5px #111418;font-size:10px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex:none;padding:0 4px;box-sizing:border-box}
 .dlist .sw{width:10px;height:10px;border-radius:3px;flex:none}
+#isoWarn{position:fixed;inset:0;z-index:3000;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:20px}#isoWarn[hidden]{display:none}#isoWarn>div{background:var(--panel);color:var(--fg);border-radius:16px;padding:18px 20px;max-width:360px;width:100%;box-shadow:0 10px 32px rgba(0,0,0,.3)}#isoWarn h4{margin:0 0 8px;font-size:15px}#isoWarn p{margin:0 0 14px;font-size:13px;line-height:1.45}#isoWarn .row{display:flex;justify-content:flex-end}#isoWarn button{border:0;border-radius:10px;padding:8px 16px;font:inherit;font-weight:600;background:var(--accent);color:var(--accent-fg);cursor:pointer}
 .dlist .diso{display:flex;justify-content:flex-end;margin-top:1px}
 #map.drawing{cursor:crosshair}
 #map.drawing .leaflet-overlay-pane canvas,#map.drawing .leaflet-marker-pane,#map.drawing .leaflet-odpMk-pane{pointer-events:none}#map.odp-hov{cursor:pointer}.leaflet-odpTop-pane canvas{pointer-events:none!important}
@@ -1809,14 +1810,14 @@ function lineLen(P){let d=0;for(let i=1;i<P.length;i++)d+=m2(P[i-1],P[i]);return
 function lineHtml(it){const P=it.P,bb=bbOf(P),pb=[bb[0]-.002,bb[1]-.002,bb[2]+.002,bb[3]+.002];const n=[];odpIn(pb,o=>{let d=1e12;for(let i=1;i<P.length;i++)d=Math.min(d,segDist([o[1],o[2]],P[i-1],P[i]));if(d<=100)n.push(o)});
   const L1=lineLen(P);return `Panjang <b>${L1>=1000?(L1/1000).toLocaleString('id-ID',{maximumFractionDigits:2})+' km':Math.round(L1)+' m'}</b> · ${P.length} titik<br>ODP ≤100 m dari garis: <b>${n.length}</b> (port tersedia ${n.reduce((a,o)=>a+(+o[3]||0),0)})`}
 function openItem(it){const at=it.type==='pin'?it.l.getLatLng():it.l.getBounds().getCenter();
-  L.popup({offset:[0,it.type==='pin'?-28:0]}).setLatLng(at).setContent(`<div class="pop"><button class="xclose" data-act="close">Tutup</button><h3>${esc(it.name)}</h3><div class="dinfo">${itHtml(it)}</div><div class="acts">${it.type==='pin'&&window.isoBtn?isoBtn(it.l.getLatLng().lat,it.l.getLatLng().lng,it.name,'pin',it.id):''}<button data-act="ddel" data-id="${it.id}">Hapus ${it.type==='poly'?'polygon':it.type==='line'?'garis':'placemark'}</button></div></div>`).openOn(map)}
+  L.popup({offset:[0,it.type==='pin'?-28:0]}).setLatLng(at).setContent(`<div class="pop"><button class="xclose" data-act="close">Tutup</button><h3>${esc(it.name)}</h3><div class="dinfo">${itHtml(it)}</div><div class="acts">${it.type==='pin'&&window.isoBtn?isoBtn(it.l.getLatLng().lat,it.l.getLatLng().lng,it.name,'pin','pin:'+it.id):''}<button data-act="ddel" data-id="${it.id}">Hapus ${it.type==='poly'?'polygon':it.type==='line'?'garis':'placemark'}</button></div></div>`).openOn(map)}
 function render(){if(window.pinRefresh)setTimeout(pinRefresh);if(window.isoPinSync)setTimeout(isoPinSync);const L2=$('dList');{const fp=items.find(i=>i.type==='poly');$('dName').placeholder=fp?fp.name:'Deployment_'+new Date().toISOString().slice(0,10).replace(/-/g,'')}const ps=items.filter(i=>i.type==='poly');
   const tb=ps.reduce((a,i)=>a+(i.s?i.s.nb:0),0);
   const nl=items.filter(i=>i.type==='line').length;$('dSum').textContent=items.length?`${ps.length} polygon · ${items.length-ps.length-nl} placemark${nl?' · '+nl+' garis':''} · total ${tb.toLocaleString('id-ID')} bangunan pasti di dalam polygon`:'Belum ada polygon atau placemark. Nyalakan tombol Polygon atau Placemark di bagian atas peta.';
   let pn=0;items.forEach(it=>{if(it.type==='pin'){it.no=++pn;if(/^(Placemark|NEW ODP) \d+$/.test(it.name))it.name='NEW ODP '+it.no;it.l.setIcon(pinIcon(it.no))}});
   L2.innerHTML=items.map(it=>`<li data-id="${it.id}"><div class="dh">${it.type==='pin'?`<span class="pno">${it.no}</span>`:`<span class="sw" style="background:${it.col}"></span>`}<input value="${esc(it.name)}" aria-label="Nama"><button data-d="zoom">Lihat</button><button data-d="del">Hapus</button></div>${it.type==='pin'&&window.isoLbl?`<div class="diso"><button data-d="iso">${isoLbl('pin:'+it.id,1)}</button></div>`:''}<div class="dm">${itHtml(it)}</div></li>`).join('')}
 $('dList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const it=items.find(i=>i.id==b.closest('li').dataset.id);if(!it)return;
-  if(b.dataset.d==='iso'&&window.isoToggle){const g=it.l.getLatLng();isoToggle(g.lat,g.lng,it.name,'pin',it.id);return}
+  if(b.dataset.d==='iso'&&window.isoToggle){const g=it.l.getLatLng();isoToggle(g.lat,g.lng,it.name,'pin','pin:'+it.id);return}
   if(b.dataset.d==='del'){drawL.removeLayer(it.l);items.splice(items.indexOf(it),1);save();render()}
   if(b.dataset.d==='zoom'){if(it.type!=='pin')map.fitBounds(it.l.getBounds(),{maxZoom:18,paddingBottomRight:[0,covB()]});else setViewVis(it.l.getLatLng(),Math.max(map.getZoom(),17));openItem(it)}});
 $('dList').addEventListener('change',e=>{if(e.target.tagName!=='INPUT')return;const it=items.find(i=>i.id==e.target.closest('li').dataset.id);if(it){it.name=e.target.value.trim()||it.name;save();render()}});
@@ -2001,7 +2002,7 @@ function popF(s,f){const st=s.kind==='usul'?'LOP Usul':s.kind==='verif'?'LOP Ver
   const extra=f.k==='kab'?`<tr><td>Panjang garis</td><td>${fmtM(lenOf(f.P))}</td></tr>`:f.P.length===1?`<tr><td>Koordinat</td><td style="font-family:monospace">${f.P[0][0].toFixed(6)}, ${f.P[0][1].toFixed(6)}</td></tr>`:'';
   let ed='';
   if(s.kind==='imp'){const pt=f.P.length===1&&f.k!=='poly'&&f.k!=='kab';
-    ed=(pt?`<div class="kty">Ubah jenis:</div><div class="acts kacts">${PT.map(k=>`<button type="button" class="${k===f.k?'':'g'}" data-ke="k" data-s="${s.id}" data-f="${f.id}" data-v="${k}"${k===f.k?' disabled':''}>${CATN[k].replace(' usulan','')}</button>`).join('')}</div>`:'')+
+    ed=(f.k==='odp'&&f.P.length===1&&window.isoBtn?`<div class="acts">${isoBtn(f.P[0][0],f.P[0][1],f.nm||'ODP usulan','kml','kml:'+s.id+':'+f.id)}</div>`:'')+(pt?`<div class="kty">Ubah jenis:</div><div class="acts kacts">${PT.map(k=>`<button type="button" class="${k===f.k?'':'g'}" data-ke="k" data-s="${s.id}" data-f="${f.id}" data-v="${k}"${k===f.k?' disabled':''}>${CATN[k].replace(' usulan','')}</button>`).join('')}</div>`:'')+
       `<div class="acts"><button type="button" class="g" data-ke="del" data-s="${s.id}" data-f="${f.id}">Hapus ${f.k==='kab'?'garis':f.k==='poly'?'polygon':'titik'} ini</button></div>`}
   else ed='<div class="hint" style="margin-top:6px">Untuk mengubah, tekan Edit pada daftar LOP.</div>';
   return `<div class="pop"><button class="xclose" data-act="close">Tutup</button><h3>${esc(f.nm||CATN[f.k])}</h3><table><tr><td>Jenis</td><td>${CATN[f.k]}</td></tr><tr><td>Sumber</td><td>${st}: ${esc(s.name)}</td></tr>${extra}${f.ds?`<tr><td>Keterangan</td><td>${esc(f.ds).replace(/\n/g,'<br>')}</td></tr>`:''}</table>${f.k==='poly'?`<div class="hint" style="margin-top:6px">${sumTxt(s)}</div>`:''}${ed}</div>`}
@@ -2037,11 +2038,14 @@ const r7=v=>Math.round(v*1e7)/1e7;
 function saveImp(){try{localStorage.setItem('depKml',JSON.stringify(sets.filter(s=>s.kind==='imp').map(s=>({n:s.name,o:s.on,c:s.col,e:s.ed||0,f:s.f.map(f=>({k:f.k,P:f.P.map(p=>[r7(p[0]),r7(p[1])]),n:f.nm,d:f.ds,c:f.c}))}))))}catch(e){kMsg('Penyimpanan browser penuh. Hapus beberapa KML impor.')}}
 function addImpF(name,f,on,col,ed){const s={id:sq++,kind:'imp',name,on:on!==false,f,col:col||KCOL[sets.filter(x=>x.kind==='imp').length%KCOL.length],hist:[],ed:ed||0};build(s);sets.push(s);apply(s);return s}
 function edit(s,op){s.hist.push(op);s.ed=(s.ed||0)+1;build(s);apply(s);saveImp();renderImp()}
-function renderImp(){const im=sets.filter(s=>s.kind==='imp');
+window.kmlOdpPts=(sid,all)=>sets.filter(s=>s.kind==='imp'&&(sid==null||s.id==sid)&&(all?s.on:true)).flatMap(s=>s.f.filter(f=>f.k==='odp'&&f.P.length===1).map(f=>({k:'kml:'+s.id+':'+f.id,a:f.P[0][0],b:f.P[0][1],n:f.nm||'ODP usulan',sid:s.id})));
+function renderImp(){if(window.isoKmlSync)setTimeout(isoKmlSync);const im=sets.filter(s=>s.kind==='imp');
   const others=s=>im.filter(x=>x!==s);
-  $('kList').innerHTML=im.length?im.map(s=>`<li data-id="${s.id}" class="${s.on?'':'off'}"><div class="kh"><span class="lsw" style="background:${s.col}"></span><b>${esc(s.name)}</b>${s.ed?`<em class="ked">${s.ed} edit</em>`:''}</div><div class="km">${sumTxt(s)}</div>${cmp&&cmp.b===s?`<div class="kcm">${cmp.html}</div>`:''}<div class="kh" style="margin-top:4px;flex-wrap:wrap"><button data-k="tg">${s.on?'Sembunyikan':'Tampilkan'}</button><button data-k="zm">Lihat</button>${s.hist.length?'<button data-k="un">Urung</button>':''}<button data-k="sv">Simpan KML</button>${others(s).length?(cmp&&cmp.b===s?'<button data-k="cx">Tutup banding</button>':(others(s).length>1?`<select class="kcmp" aria-label="Bandingkan dengan">${others(s).map(o=>`<option value="${o.id}">${esc(o.name)}</option>`).join('')}</select>`:'')+'<button data-k="cm">Bandingkan</button>'):''}<button data-k="cp">Salin ke gambar</button><button data-k="rm">Hapus</button></div></li>`).join(''):'<li style="border:0;padding:0;color:var(--muted)">Belum ada. Pakai tombol Impor KML/KMZ.</li>'}
+  $('kList').innerHTML=im.length?im.map(s=>`<li data-id="${s.id}" class="${s.on?'':'off'}"><div class="kh"><span class="lsw" style="background:${s.col}"></span><b>${esc(s.name)}</b>${s.ed?`<em class="ked">${s.ed} edit</em>`:''}</div><div class="km">${sumTxt(s)}</div>${cmp&&cmp.b===s?`<div class="kcm">${cmp.html}</div>`:''}<div class="kh" style="margin-top:4px;flex-wrap:wrap"><button data-k="tg">${s.on?'Sembunyikan':'Tampilkan'}</button><button data-k="zm">Lihat</button>${s.hist.length?'<button data-k="un">Urung</button>':''}<button data-k="sv">Simpan KML</button>${others(s).length?(cmp&&cmp.b===s?'<button data-k="cx">Tutup banding</button>':(others(s).length>1?`<select class="kcmp" aria-label="Bandingkan dengan">${others(s).map(o=>`<option value="${o.id}">${esc(o.name)}</option>`).join('')}</select>`:'')+'<button data-k="cm">Bandingkan</button>'):''}<button data-k="cp">Salin ke gambar</button><button data-k="rm">Hapus</button></div>${s.f.some(f=>f.k==='odp'&&f.P.length===1)?`<div class="kh kiso"><button data-k="iso">Jangkauan darat</button><button data-k="isox" hidden>Hapus jangkauan</button></div>`:''}</li>`).join(''):'<li style="border:0;padding:0;color:var(--muted)">Belum ada. Pakai tombol Impor KML/KMZ.</li>'}
 $('kList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const li=b.closest('li');const s=sets.find(x=>x.id==li.dataset.id);if(!s)return;
   const k=b.dataset.k;
+  if(k==='iso'){if(!s.on){s.on=true;apply(s);renderImp()}isoBulk(s.id);return}
+  if(k==='isox'){isoDropSet(s.id);return}
   if(k==='tg'){s.on=!s.on;apply(s)}
   if(k==='zm'){if(!s.on){s.on=true;apply(s)}zoomTo(s)}
   if(k==='rm'){if(cmp&&(cmp.a===s||cmp.b===s))endCmp();s.on=false;apply(s);unbuild(s);sets.splice(sets.indexOf(s),1)}
@@ -2152,16 +2156,17 @@ vis();
 try{if(localStorage.getItem('odpMin')==='1')setMin(true)}catch(e){}
 (function(){
   /* jangkauan darat 250 m: dihitung satu per satu lewat Valhalla (OSM), antre 1 permintaan/detik, maks 50 titik, tidak disimpan */
-  const MAX=50,D=250,INV=70368744177663,URL='https://valhalla1.openstreetmap.de/expansion',COL={odp:'#00acc1',pin:'#7c4dff'};
+  const MAX=50,D=250,INV=70368744177663,URL='https://valhalla1.openstreetmap.de/expansion',COL={odp:'#00acc1',pin:'#7c4dff',kml:'#ffd600'};
   map.createPane('isoP').style.zIndex=387;map.getPane('isoP').style.pointerEvents='none';
   const S=new Map(),Q=[];let busy=false,last=0;
-  const key=(a,b,id)=>id!=null&&id!==''?'pin:'+id:a.toFixed(6)+','+b.toFixed(6);
+  const key=(a,b,id)=>id!=null&&id!==''?String(id):a.toFixed(6)+','+b.toFixed(6);
   const dm=(p,q)=>Math.hypot((q[0]-p[0])*111320*Math.cos(p[1]*Math.PI/180),(q[1]-p[1])*110574);
   const plen=q=>{let s=0;for(let i=1;i<q.length;i++)s+=dm(q[i-1],q[i]);return s};
   const sub=(q,s0,s1)=>{const o=[];let acc=0;for(let i=1;i<q.length;i++){const a=q[i-1],b=q[i],l=dm(a,b)||1e-9;
       if(acc+l>=s0&&acc<=s1){const t0=Math.max(0,(s0-acc)/l),t1=Math.min(1,(s1-acc)/l),P=t=>[a[1]+(b[1]-a[1])*t,a[0]+(b[0]-a[0])*t];if(!o.length)o.push(P(t0));if(t1>t0||s0===s1&&!o.length)o.push(P(t1))}acc+=l}return o};
   const bar=()=>{const n=[...S.values()].filter(v=>v.l).length,w=Q.length+(busy?1:0);$('isoBar').hidden=!(n||w);
-    $('isoTxt').textContent='Jangkauan darat 250 m (menyusuri jalan): '+n+' titik'+(w?' · menghitung '+w+'…':'')+(n>=MAX?' (maks '+MAX+')':'');document.querySelectorAll('#dList [data-d="iso"]').forEach(x=>{x.textContent=lbl('pin:'+x.closest('li').dataset.id,1)})};
+    $('isoTxt').textContent='Jangkauan darat 250 m (menyusuri jalan): '+n+' titik'+(w?' · menghitung '+w+'…':'')+(n>=MAX?' (maks '+MAX+')':'');document.querySelectorAll('#dList [data-d="iso"]').forEach(x=>{x.textContent=lbl('pin:'+x.closest('li').dataset.id,1)});
+    document.querySelectorAll('#kList li[data-id]').forEach(li=>{const sid=li.dataset.id,n=isoSetN(sid),x=li.querySelector('[data-k="isox"]'),y=li.querySelector('[data-k="iso"]');if(x)x.hidden=!n;if(y){const tot=(window.kmlOdpPts?kmlOdpPts(sid):[]).length,done=[...S.values()].filter(v=>v.l&&v.k.startsWith('kml:'+sid+':')).length;y.textContent=n?(done<n?'Menghitung '+done+'/'+n+'…':'Jangkauan darat ('+n+'/'+tot+')'):'Jangkauan darat ('+tot+' ODP)'}})};
   const lbl=(k,sh)=>{const s=S.get(k);return sh?(!s?'Jangkauan darat':s.l?'Hapus jangkauan':'Menghitung…'):(!s?'Jangkauan darat 250 m':s.l?'Hapus jangkauan darat':'Menghitung jangkauan…')};window.isoLbl=lbl;
   window.isoBtn=(a,b,n,k,id)=>{const t=lbl(key(a,b,id));
     return `<button class="g full iso" data-act="iso" data-k="${k}"${id!=null?` data-id="${id}"`:''} data-lat="${a}" data-lon="${b}" data-name="${esc(n||'')}">${t}</button>`};
@@ -2185,8 +2190,18 @@ try{if(localStorage.getItem('odpMin')==='1')setMin(true)}catch(e){}
   const drop=k=>{const s=S.get(k);if(!s)return;if(s.l){map.removeLayer(s.l);map.removeLayer(s.m)}const qi=Q.indexOf(s);if(qi>=0)Q.splice(qi,1);S.delete(k)};
   window.isoToggle=(a,b,n,kind,id)=>{const k=key(a,b,id),s=S.get(k);
     if(s){drop(k);bar();upd(k);return}
-    if(S.size>=MAX){msg('Maksimal '+MAX+' titik jangkauan darat. Hapus sebagian dulu.');return}
+    if(S.size>=MAX){warn('Jangkauan darat sudah '+S.size+' titik, batas maksimal '+MAX+' titik. Hapus sebagian jangkauan dulu (lewat tombol di popup, kartu, atau Hapus semua) sebelum menambah titik baru.');return}
     const it={k,a,b,n,kind};S.set(k,it);Q.push(it);bar();upd(k);run()};
+  function warn(t){let w=document.getElementById('isoWarn');if(!w){w=document.createElement('div');w.id='isoWarn';w.innerHTML='<div><h4>Melebihi batas</h4><p></p><div class="row"><button type="button" class="pri">Mengerti</button></div></div>';document.body.appendChild(w);w.querySelector('button').onclick=()=>{w.hidden=true};w.onclick=e=>{if(e.target===w)w.hidden=true}}
+    w.querySelector('p').textContent=t;w.hidden=false}
+  window.isoSetN=sid=>[...S.keys()].filter(k=>k.startsWith('kml:'+sid+':')).length;
+  window.isoBulk=sid=>{const pts=(window.kmlOdpPts?kmlOdpPts(sid):[]).filter(p=>!S.has(p.k));if(!pts.length)return;
+    if(S.size+pts.length>MAX){warn('Tidak bisa menampilkan jangkauan darat untuk '+pts.length+' titik ODP usulan ini karena melebihi batas '+MAX+' titik. Saat ini sudah '+S.size+' titik (sisa '+Math.max(0,MAX-S.size)+'). Hapus sebagian jangkauan dulu.');return}
+    pts.forEach(p=>{const it={k:p.k,a:p.a,b:p.b,n:p.n,kind:'kml'};S.set(p.k,it);Q.push(it)});bar();pts.forEach(p=>upd(p.k));run()};
+  window.isoDropSet=sid=>{[...S.keys()].filter(k=>k.startsWith('kml:'+sid+':')).forEach(k=>{drop(k);upd(k)});bar()};
+  /* titik KML dihapus/diubah jenis/kartu dihapus atau disembunyikan -> jangkauannya ikut hilang */
+  window.isoKmlSync=()=>{const P=new Set((window.kmlOdpPts?kmlOdpPts(null,1):[]).map(p=>p.k));let ch=0;
+    [...S.keys()].filter(k=>k.startsWith('kml:')&&!P.has(k)).forEach(k=>{drop(k);ch=1});if(ch)bar();else bar()};
   /* placemark digeser -> jangkauan dihitung ulang di posisi baru; placemark dihapus -> jangkauan ikut hilang */
   window.isoPinSync=()=>{const P=new Map((window.depPinItems?depPinItems():[]).map(p=>[p.id,p]));let ch=0;
     [...S.values()].filter(s=>s.k.startsWith('pin:')).forEach(s=>{const p=P.get(+s.k.slice(4));
