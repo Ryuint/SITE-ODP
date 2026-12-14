@@ -1040,19 +1040,20 @@ button.ghost{border:1.5px solid var(--line);background:transparent}
       <div class="chk">
         <label><input type="checkbox" id="cOdp" checked> ODP</label>
         <label><input type="checkbox" id="cNam"> Label ODP</label>
+        <label><input type="checkbox" id="cAir" checked> Garis udara</label>
+        <label><input type="checkbox" id="cRoad" checked> Garis darat</label>
         <label class="kTg depHide"><input type="checkbox" data-k="poly" checked> Polygon KML</label>
         <label class="kTg depHide"><input type="checkbox" data-k="odp" checked> ODP usulan</label>
         <label class="kTg depHide"><input type="checkbox" data-k="te" checked> TE</label>
         <label class="kTg depHide"><input type="checkbox" data-k="tn" checked> TN</label>
         <label class="kTg depHide"><input type="checkbox" data-k="hh" checked> Calang/HH</label>
         <label class="kTg depHide"><input type="checkbox" data-k="kab" checked> Kabel/garis</label>
+        <label><input type="checkbox" id="cRad"> Radius 250 m</label>
         <label><input type="checkbox" id="cSite"> Site</label>
         <label><input type="checkbox" id="cClu"> Kelompokkan</label>
         <label class="kTg depHide"><input type="checkbox" data-k="cat"> Catuan</label>
         <label class="kTg depHide"><input type="checkbox" data-k="cl"> CL</label>
         <label class="kTg depHide"><input type="checkbox" data-k="slek"> SLEK</label>
-        <label><input type="checkbox" id="cAir" checked> Garis udara</label>
-        <label><input type="checkbox" id="cRoad" checked> Garis darat</label>
         <label class="depHide"><input type="checkbox" id="cLine" checked> Garis KML</label>
       </div>
     </div>
@@ -1135,7 +1136,7 @@ async function satOn(){
     if(!gsat){const GZ=17;let ok=0,fail=0,bad=0,streak=0;const GU=(z,x,y)=>'https://tile.googleapis.com/v1/2dtiles/'+z+'/'+x+'/'+y+'?session='+s+'&key='+GKEY,EU=(z,x,y)=>'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/'+z+'/'+y+'/'+x;
       let act=0;const Q=[];const run=()=>{while(act<6&&Q.length){const f=Q.shift();act++;let r=0;f(()=>{if(r)return;r=1;act--;run()})}};
       const GT=L.TileLayer.extend({createTile(c,done){const cv=document.createElement('canvas');cv.width=cv.height=256;const g=cv.getContext('2d');let fin=false;const end=()=>{if(!fin){fin=true;done(null,cv)}};
-        const esri=()=>{const im=new Image();im.onload=()=>{g.drawImage(im,0,0,256,256);end()};im.onerror=end;im.src=EU(c.z,c.x,c.y)};
+        const esri=(z=Math.min(c.z,19))=>{const d=c.z-z,k=1<<d,im=new Image();im.onload=()=>{const w=256/k;g.drawImage(im,(c.x&(k-1))*w,(c.y&(k-1))*w,w,w,0,0,256,256);end()};im.onerror=()=>{d<5&&z>3?esri(z-1):end()};im.src=EU(z,c.x>>d,c.y>>d)+'?blankTile=false'};
         const giveUp=()=>{if(base===gsat){try{localStorage.removeItem('gts2')}catch(e){}gsMsg('Esri');setBase(sat);qNote()}};
         const tryG=(z,att)=>{if(base!==gsat&&ok)return esri();Q.push(rel=>{const d=c.z-z,k=1<<d,x=c.x>>d,y=c.y>>d,ac=new AbortController(),to=setTimeout(()=>ac.abort(),10000);
           fetch(GU(z,x,y),{signal:ac.signal}).then(async r=>{clearTimeout(to);
@@ -1421,7 +1422,7 @@ function rebuild(){
   const nb=lopSel.length?lopNear(base,lopList):{list:[]};
   if(lopSel.length&&!$('cClu').checked){ringLayer=L.layerGroup();lopList.forEach(o=>{const e=LP[o[0]]||[];lopSel.filter(p=>e.some(x=>x[0]===p)).forEach((p,k)=>L.circleMarker([o[1],o[2]],{renderer:odpR,radius:11+k*4,weight:3,color:lopCol[p],fill:false,opacity:.95,interactive:false}).addTo(ringLayer))});if($('cOther').checked)nb.list.forEach(o=>L.circleMarker([o[1],o[2]],{radius:9,weight:2,color:'#37474f',dashArray:'3 4',fill:false,opacity:.9,interactive:false}).addTo(ringLayer));if($('cOdp').checked)ringLayer.addTo(map)}
   if($('cOdp').checked)odpLayer.addTo(map);
-  odpCount=list.length;window.odpList=list;if(window.namRefresh)setTimeout(namRefresh);$('count').textContent=`${list.length.toLocaleString('id-ID')} ODP · ${siteCount} site`;
+  odpCount=list.length;window.odpList=list;if(window.namRefresh)setTimeout(namRefresh);if(window.radRefresh)setTimeout(radRefresh);$('count').textContent=`${list.length.toLocaleString('id-ID')} ODP · ${siteCount} site`;
   {const cn={};list.forEach(o=>{cn[o[6]]=(cn[o[6]]||0)+1});$('legend').innerHTML=occs.map(s=>`<span><i class="dot" style="background:${SCOL[s]}"></i>${s} · ${(cn[s]||0).toLocaleString('id-ID')}</span>`).join('')}
 }
 buildSites();rebuild();if($('cSite').checked)siteLayer.addTo(map);
@@ -2141,6 +2142,17 @@ vis();
 
 
 try{if(localStorage.getItem('odpMin')==='1')setMin(true)}catch(e){}
+(function(){
+  /* radius cakupan 250 m per ODP, mulai zoom 17, ikut filter; tidak disimpan */
+  const R=250;map.createPane('odpRad').style.zIndex=385;map.getPane('odpRad').style.pointerEvents='none';
+  const rr=L.canvas({pane:'odpRad',padding:.3}),grp=L.layerGroup().addTo(map),cb=$('cRad');cb.checked=false;
+  function draw(){grp.clearLayers();if(!cb.checked||map.getZoom()<17||!$('cOdp').checked||!window.odpList)return;
+    const bb=map.getBounds(),d=R/111320,B=L.latLngBounds([bb.getSouth()-d,bb.getWest()-d],[bb.getNorth()+d,bb.getEast()+d]);
+    for(const o of window.odpList){if(!B.contains([o[1],o[2]]))continue;const c=(typeof SCOL!=='undefined'&&SCOL[o[6]])||'#4fc3f7';
+      grp.addLayer(L.circle([o[1],o[2]],{radius:R,renderer:rr,interactive:false,color:c,weight:1.3,opacity:.85,fillColor:c,fillOpacity:.08}))}}
+  let tm;const redraw=()=>{clearTimeout(tm);tm=setTimeout(draw,60)};window.radRefresh=redraw;
+  cb.addEventListener('change',redraw);map.on('moveend zoomend',redraw);$('cOdp').addEventListener('change',redraw);
+})();
 (function(){
   /* label bertahap seperti Google: ODP kosong (BLACK) muncul duluan, lalu GREEN, YELLOW, terakhir RED dkk */
   const ZM={BLACK:15,GREEN:16,YELLOW:17},zOf=o=>ZM[o[6]]||18,MAXN=600;
