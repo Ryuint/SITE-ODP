@@ -756,6 +756,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 .dlist button{border:0;background:transparent;color:var(--accent);font:inherit;font-weight:600;cursor:pointer;padding:2px 4px}
 .dlist .pno{min-width:18px;height:18px;border-radius:9px;background:#111418;color:#fff;box-shadow:0 0 0 1.5px #fff,0 0 0 2.5px #111418;font-size:10px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex:none;padding:0 4px;box-sizing:border-box}
 .dlist .sw{width:10px;height:10px;border-radius:3px;flex:none}
+.dsib{display:inline-block;transform:translate(-50%,-50%);background:#283593;color:#fff;border:1.5px solid #fff;border-radius:9px;font:700 9px/13px Roboto,Arial,sans-serif;padding:0 4px;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.45);cursor:pointer}
 #isoWarn{position:fixed;inset:0;z-index:3000;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:20px}#isoWarn[hidden]{display:none}#isoWarn>div{background:var(--panel);color:var(--fg);border-radius:16px;padding:18px 20px;max-width:360px;width:100%;box-shadow:0 10px 32px rgba(0,0,0,.3)}#isoWarn h4{margin:0 0 8px;font-size:15px}#isoWarn p{margin:0 0 14px;font-size:13px;line-height:1.45}#isoWarn .row{display:flex;justify-content:flex-end}#isoWarn button{border:0;border-radius:10px;padding:8px 16px;font:inherit;font-weight:600;background:var(--accent);color:var(--accent-fg);cursor:pointer}
 .dlist .diso{display:flex;justify-content:flex-end;margin-top:1px}
 #map.drawing{cursor:crosshair}
@@ -995,13 +996,14 @@ button.ghost{border:1.5px solid var(--line);background:transparent}
       <input type="text" id="dName" autocomplete="off" spellcheck="false" style="width:100%;box-sizing:border-box">
       <div class="row" style="margin-top:8px;flex-wrap:wrap">
         <button class="btn" id="dKml" type="button" style="flex:1">Simpan KML</button>
-        <button class="btn ghost" id="dImp" type="button" style="flex:1">Impor KML/KMZ</button>
+        <button class="btn ghost" id="dImp" type="button" style="flex:1">Impor KML/CSV</button>
         <input type="file" id="dFile" accept=".kml,.kmz,application/vnd.google-earth.kml+xml,application/vnd.google-earth.kmz" hidden>
       </div>
       <button class="btn ghost" id="dClr" type="button" style="width:100%;margin-top:6px">Hapus semua</button>
       <label class="lbl" style="margin-top:12px">KML yang diimpor</label>
       <p class="hint" style="margin:0 0 6px">Tidak ikut tombol Simpan KML di atas. Ketuk titik untuk ubah jenis (mis. TN jadi TE) atau hapus, lalu simpan lewat Simpan KML di kartunya. Tetap tersimpan di browser ini sampai dihapus.</p>
       <ul class="klist" id="kList"></ul>
+      <div id="sWrap" hidden><label class="lbl" style="margin-top:12px">CSV validasi DSI</label><p class="hint" style="margin:0 0 6px">Titik bangunan dari file Validation Polygon DSI. Label: H = High, M = Medium, L = Low, Inv = Invalid, Rjct = Rejected. Label tampil mulai zoom 16; garis putus-putus = batas polygon perkiraan.</p><ul class="klist" id="sList"></ul></div>
       <p class="hint" id="dHint">Data bangunan: Google Open Buildings v3 dan Microsoft Building Footprints (deteksi AI dari citra satelit). Kotak penuh = pasti (Google, keyakinan &ge;65%, atap &ge;15 m&sup2;), dipakai untuk hitungan utama. Kotak garis = kemungkinan (atap kecil atau hanya terdeteksi Microsoft). Masih bisa termasuk gudang, sekolah, atau kandang, dan bangunan yang lebih baru dari citra AI belum ada.</p>
     </div>
     <div>
@@ -2252,6 +2254,67 @@ try{if(localStorage.getItem('odpMin')==='1')setMin(true)}catch(e){}
 })();
 </script>
 <div id="kvbox" hidden><img id="kvbig" alt="KV Program ODP BETA"></div>
+<script>
+/* Impor CSV validasi polygon DSI (mode DEP): titik bangunan berlabel prospect, popup detail + foto street view, batas perkiraan */
+(function(){
+  const LBL={HIGH:'H',MEDIUM:'M',LOW:'L',INVALID:'Inv',REJECTED:'Rjct'},ORD=['HIGH','MEDIUM','LOW','INVALID','REJECTED'],COL='#283593';
+  let sets=[];try{sets=JSON.parse(localStorage.getItem('depDsi')||'[]')}catch(e){}
+  const save=()=>{try{localStorage.setItem('depDsi',JSON.stringify(sets))}catch(e){}};
+  map.createPane('dsiP').style.zIndex=610;
+  const rr=L.canvas({pane:'dsiP',padding:.3}),lay=L.layerGroup().addTo(map),hullL=L.layerGroup().addTo(map);
+  function parseCsv(t){const R=[];let row=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];
+      if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+      else if(c==='"')q=true;else if(c===','){row.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(f);f='';if(row.some(x=>x.trim()))R.push(row);row=[]}else f+=c}
+    if(f||row.length){row.push(f);if(row.some(x=>x.trim()))R.push(row)}return R}
+  function hull(P){if(P.length<3)return P;const p=P.map(x=>[x[1],x[0]]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]),cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);
+    const lo=[],up=[];for(const q of p){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],q)<=0)lo.pop();lo.push(q)}
+    for(const q of p.slice().reverse()){while(up.length>=2&&cr(up[up.length-2],up[up.length-1],q)<=0)up.pop();up.push(q)}
+    return lo.slice(0,-1).concat(up.slice(0,-1)).map(x=>[x[1],x[0]])}
+  const nice=v=>v?esc(String(v).replace(/_/g,' ')):'<span style="color:var(--muted)">-</span>';
+  function pop(s,p){const ll=p.la.toFixed(6)+', '+p.lo.toFixed(6);
+    return `<div class="pop"><button class="xclose" data-act="close">Tutup</button><h3>Bangunan · ${esc(p.p||'-')}</h3><table>
+      <tr><td>Polygon</td><td>${esc(p.poly)}</td></tr><tr><td>Prospect</td><td><b>${esc(p.p||'-')}</b></td></tr>
+      <tr><td>Kondisi rumah</td><td>${nice(p.c)}</td></tr><tr><td>Material</td><td>${nice(p.m)}</td></tr><tr><td>Kendaraan</td><td>${nice(p.v)}</td></tr>
+      ${p.sz?`<tr><td>Ukuran rumah</td><td>${nice(p.sz)}</td></tr>`:''}<tr><td>ID bangunan</td><td>${esc(p.b)}</td></tr><tr><td>Home ID</td><td>${esc(p.h)}</td></tr>
+      <tr><td>Koordinat</td><td style="font-family:monospace">${ll}</td></tr></table>
+      ${p.u?`<a href="${esc(p.u)}" target="_blank" rel="noopener"><img src="${esc(p.u)}" alt="Foto street view" loading="lazy" style="display:block;width:100%;max-height:220px;object-fit:cover;border-radius:8px;margin-top:8px;background:#eee" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'hint',textContent:'Foto tidak bisa dimuat.'}))"></a><div class="hint" style="margin-top:4px">Ketuk foto untuk membuka ukuran penuh.</div>`:'<div class="hint" style="margin-top:8px">Tidak ada foto street view.</div>'}
+      <div class="acts"><button class="g" data-act="copy" data-v="${ll}">Salin koordinat</button><button class="g" data-act="copy" data-v="https://www.google.com/maps?q=${p.la},${p.lo}">Salin link Gmaps</button></div></div>`}
+  function openP(s,p){L.popup({maxWidth:300,minWidth:240,offset:[0,-4]}).setLatLng([p.la,p.lo]).setContent(pop(s,p)).openOn(map)}
+  function draw(){lay.clearLayers();hullL.clearLayers();if(!window.DEPON)return;const z=map.getZoom(),B=map.getBounds().pad(.2);
+    for(const s of sets){if(!s.on)continue;
+      const byPoly={};s.p.forEach(p=>{(byPoly[p.poly]=byPoly[p.poly]||[]).push([p.la,p.lo])});
+      Object.entries(byPoly).forEach(([nm,P])=>{const h=hull(P);if(h.length>=3)L.polygon(h,{color:COL,weight:2,dashArray:'7 5',fillColor:COL,fillOpacity:.04,interactive:false}).addTo(hullL)
+        .bindTooltip(nm+' (batas perkiraan)',{sticky:true})});
+      for(const p of s.p){if(!B.contains([p.la,p.lo]))continue;
+        if(z>=16){const m=L.marker([p.la,p.lo],{pane:'dsiP',icon:L.divIcon({className:'',html:`<span class="dsib">${LBL[p.p]||'?'}</span>`,iconSize:[0,0]})});m.on('click',()=>openP(s,p));m.addTo(lay)}
+        else{const m=L.circleMarker([p.la,p.lo],{renderer:rr,radius:3.5,color:'#fff',weight:1,fillColor:COL,fillOpacity:1});m.on('click',()=>openP(s,p));m.addTo(lay)}}}}
+  let tm;const redraw=()=>{clearTimeout(tm);tm=setTimeout(draw,60)};map.on('moveend zoomend',redraw);
+  function card(){const ul=document.getElementById('sList'),wr=document.getElementById('sWrap');wr.hidden=!sets.length;
+    ul.innerHTML=sets.map(s=>{const c={};s.p.forEach(p=>c[p.p]=(c[p.p]||0)+1);
+      const polys=[...new Set(s.p.map(p=>p.poly))];
+      return `<li data-id="${s.id}" class="${s.on?'':'off'}"><div class="kh"><span class="lsw" style="background:${COL}"></span><b>${esc(polys.length===1?polys[0]:s.name)}</b></div>
+        <div class="km">${s.p.length} bangunan${polys.length>1?' · '+polys.length+' polygon':''}<br>${ORD.filter(k=>c[k]).map(k=>`${LBL[k]} ${c[k]}`).join(' · ')}</div>
+        <div class="kh" style="margin-top:4px;flex-wrap:wrap"><button data-s="tg">${s.on?'Sembunyikan':'Tampilkan'}</button><button data-s="zm">Lihat</button><button data-s="rm">Hapus</button></div></li>`}).join('')}
+  document.getElementById('sList').addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(!b)return;const id=+b.closest('li').dataset.id,s=sets.find(x=>x.id===id);if(!s)return;
+    if(b.dataset.s==='tg'){s.on=!s.on}
+    if(b.dataset.s==='zm'){s.on=true;map.fitBounds(L.latLngBounds(s.p.map(p=>[p.la,p.lo])).pad(.1))}
+    if(b.dataset.s==='rm'){const go=()=>{sets=sets.filter(x=>x!==s);save();card();redraw()};if(window.depAsk)depAsk('Hapus CSV "'+s.name+'" dari peta?',go);else if(confirm('Hapus CSV ini dari peta?'))go();return}
+    save();card();redraw()});
+  async function imp(f){const t=await f.text(),R=parseCsv(t.replace(/^\uFEFF/,''));if(R.length<2){alert('CSV kosong.');return}
+    const H=R[0].map(x=>x.trim().toLowerCase()),ix=k=>H.findIndex(h=>h.includes(k));
+    const I={poly:ix('nama polygon'),b:ix('id building'),h:ix('home id'),p:ix('prospect'),sz:ix('home size'),c:ix('home condition'),m:ix('material'),v:ix('vehicle'),la:ix('latitude'),lo:ix('longitude'),u:ix('street view')};
+    if(I.la<0||I.lo<0||I.p<0){alert('Format CSV tidak dikenali. Butuh kolom Prospect, Latitude, dan Longitude dari file Validation Polygon DSI.');return}
+    const g=(r,k)=>I[k]>=0?(r[I[k]]||'').trim():'';
+    const pts=R.slice(1).map(r=>({poly:g(r,'poly')||'Polygon',b:g(r,'b'),h:g(r,'h'),p:g(r,'p').toUpperCase(),sz:g(r,'sz'),c:g(r,'c'),m:g(r,'m'),v:g(r,'v'),la:+g(r,'la'),lo:+g(r,'lo'),u:g(r,'u')})).filter(p=>isFinite(p.la)&&isFinite(p.lo)&&p.la&&p.lo);
+    if(!pts.length){alert('Tidak ada titik berkoordinat di CSV ini.');return}
+    const s={id:Date.now(),name:f.name.replace(/\.csv$/i,''),on:true,p:pts};sets.push(s);save();card();
+    map.fitBounds(L.latLngBounds(pts.map(p=>[p.la,p.lo])).pad(.1));redraw()}
+  const fi=$('dFile');fi.accept+=',.csv,text/csv';const old=fi.onchange;
+  fi.onchange=e=>{const f=fi.files[0];if(f&&/\.csv$/i.test(f.name)){fi.value='';imp(f).catch(()=>alert('Gagal membaca CSV.'));return}return old&&old.call(fi,e)};
+  $('bDep').addEventListener('click',()=>setTimeout(redraw));
+  card();redraw();
+})();
+</script>
 <script>(function(){var b=document.getElementById('kvbox');document.getElementById('kvbig').src=KV;b.addEventListener('click',function(){b.hidden=true});document.addEventListener('keydown',function(e){if(e.key==='Escape')b.hidden=true})})();</script>
 </body>
 </html>
