@@ -941,6 +941,7 @@ button.ghost{border:1.5px solid var(--line);background:transparent}
 .dsiR{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px;font-size:12px}.dsiR i{flex-basis:100%;font-style:normal;color:var(--muted)}.dsiR b{color:#fff;border-radius:6px;padding:1px 8px;font-size:11px;letter-spacing:.4px}.dsiw{color:var(--muted);font-size:11px}
 .dsip{color:var(--muted);font-size:11px}
 .pop a.dsiph{display:block;flex:none;padding:0;margin:0;border:0;background:none;border-radius:8px}
+.pop button.dsil{margin-top:4px;padding:3px 10px;border-radius:7px;border:1px solid #0b6e8a;background:#fff;color:#0b6e8a;font:500 11px var(--sans);cursor:pointer}
 .dsiu{position:absolute;transform:translate(-50%,-50%);display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 3px;border-radius:5px;background:#0aa5b8;color:#fff;border:1.5px solid #fff;font:600 10px Poppins,sans-serif;box-shadow:0 1px 4px rgba(0,0,0,.4);cursor:pointer}
 </style>
 <style>.leaflet-cluster-anim .leaflet-marker-icon, .leaflet-cluster-anim .leaflet-marker-shadow {
@@ -2394,7 +2395,7 @@ try{if(localStorage.getItem('odpMin')==='1')setMin(true)}catch(e){}
       <tr><td>Potensi demand</td><td>Kons. <b>${r.kons}</b> <span class="dsip">${['HIGH','MEDIUM','LOW'].map(x=>RATE.kons[x]*100+'%').join('/')}</span><br>Mod. <b>${r.mod}</b> <span class="dsip">${['HIGH','MEDIUM','LOW'].map(x=>RATE.mod[x]*100+'%').join('/')}</span><br>Opt. <b>${r.opt}</b> <span class="dsip">${['HIGH','MEDIUM','LOW'].map(x=>RATE.opt[x]*100+'%').join('/')}</span></td></tr>
       <tr><td>ODP existing</td><td>${r.exAll.length?`${r.exAll.length} ODP dalam 250 m · sisa ${r.portAll} port${r.pro?` · ${r.covN} prospek terjangkau`:''}${r.exAll.length<=3?'<br><span class="dsip">'+r.exAll.map(o=>esc(o[0])+' (sisa '+(+o[3]||0)+')').join(', ')+'</span>':''}`:'Tidak ada dalam 250 m'}</td></tr>
       <tr><td>ODP baru</td><td><b>${r.ok.length} ODP</b> · ${r.inNew} prospek${r.sc?` · ${r.sc} terpencar`:''}</td></tr>
-      <tr><td>ODP terdekat</td><td>${r.near?esc(r.near[0])+' · '+fmtJ(r.nd):'-'}</td></tr>
+      <tr><td>ODP terdekat</td><td>${r.near?esc(r.near[0])+' · '+fmtJ(r.nd)+`<br><button type="button" class="dsil" data-dsiodp="${esc(r.near[0])}">Lihat posisi ODP</button>`:'-'}</td></tr>
 </table>
       <div class="hint" style="margin-top:6px">% = perkiraan rumah H/M/L yang berlangganan. ODP ${CAP} port, jangkauan darat ${RAD} m, jarak antar ODP ≥${SPC} m${r.road?'':r.fail?' (rute jalan gagal, pakai garis lurus)':' (jarak darat masih dihitung)'}.</div></div>`}
   function findSet(key){const id=+key.split('|')[0];return sets.find(x=>x.id===id)}
@@ -2412,6 +2413,12 @@ try{if(localStorage.getItem('odpMin')==='1')setMin(true)}catch(e){}
       const st=q?`<span class="dsiw">Menghitung jarak darat ${q.done}/${q.tot}…</span>`:'';
       return `<div class="dsiR">${multi?`<i>${esc(nm)}</i>`:''}Rekomendasi <b style="background:${RC[r.rek]}">${r.rek}</b>${st}</div>
         <div class="kh" style="margin-top:4px;flex-wrap:wrap"><button data-a="ana" data-key="${esc(key)}">${anaKey===key?'Tutup analisis':'Detail analisis'}</button>${r.ok.length?`<button data-a="us" data-key="${esc(key)}">${usKey===key?'Sembunyikan':'Tampilkan'} usulan ODP (${r.ok.length})</button>`:''}</div>`}).join('')}
+  /* tombol Lihat posisi ODP di detail analisis: pindah ke ODP, tandai sebentar, buka popup ODP */
+  const hiL=L.layerGroup().addTo(map);
+  document.addEventListener('click',e=>{const b=e.target.closest('[data-dsiodp]');if(!b)return;e.preventDefault();e.stopPropagation();const o=ODP.find(x=>x[0]===b.dataset.dsiodp);if(!o)return;
+    map.closePopup();anaKey=null;card();map.setView([o[1],o[2]],Math.max(map.getZoom(),18));hiL.clearLayers();
+    const ring=L.circleMarker([o[1],o[2]],{radius:16,color:'#ff1744',weight:3,fill:false,interactive:false}).addTo(hiL);setTimeout(()=>hiL.removeLayer(ring),6000);
+    try{L.popup({maxWidth:300,minWidth:220,autoPanPaddingTopLeft:[20,110]}).setLatLng([o[1],o[2]]).setContent(popup({name:o[0],lat:o[1],lon:o[2],beta:isBeta(o[0]),rows:odpRows(o),det:1})).openOn(map)}catch(err){}},true);
   document.getElementById('sList').addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b)return;e.stopPropagation();const key=b.dataset.key,s=findSet(key);if(!s)return;
     if(!s.on){s.on=true;save();redraw()}
     if(b.dataset.a==='ana'){if(anaKey===key){map.closePopup();anaKey=null}else openAna(key)}
