@@ -940,6 +940,7 @@ button.ghost{border:1.5px solid var(--line);background:transparent}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 .dsiR{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px;font-size:12px}.dsiR i{flex-basis:100%;font-style:normal;color:var(--muted)}.dsiR b{color:#fff;border-radius:6px;padding:1px 8px;font-size:11px;letter-spacing:.4px}.dsiw{color:var(--muted);font-size:11px}
 .dsip{color:var(--muted);font-size:11px}
+.pop a.dsiph{display:block;flex:none;padding:0;margin:0;border:0;background:none;border-radius:8px}
 .dsiu{position:absolute;transform:translate(-50%,-50%);display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 3px;border-radius:5px;background:#0aa5b8;color:#fff;border:1.5px solid #fff;font:600 10px Poppins,sans-serif;box-shadow:0 1px 4px rgba(0,0,0,.4);cursor:pointer}
 </style>
 <style>.leaflet-cluster-anim .leaflet-marker-icon, .leaflet-cluster-anim .leaflet-marker-shadow {
@@ -2204,6 +2205,7 @@ try{if(localStorage.getItem('odpMin')==='1')setMin(true)}catch(e){}
   window.isoBulk=sid=>{const pts=(window.kmlOdpPts?kmlOdpPts(sid):[]).filter(p=>!S.has(p.k));if(!pts.length)return;
     if(S.size+pts.length>MAX){warn('Tidak bisa menampilkan jangkauan darat untuk '+pts.length+' titik ODP usulan ini karena melebihi batas '+MAX+' titik. Saat ini sudah '+S.size+' titik (sisa '+Math.max(0,MAX-S.size)+'). Hapus sebagian jangkauan dulu.');return}
     pts.forEach(p=>{const it={k:p.k,a:p.a,b:p.b,n:p.n,kind:'kml'};S.set(p.k,it);Q.push(it)});bar();pts.forEach(p=>upd(p.k));run()};
+  window.isoDropPre=p=>{[...S.keys()].filter(k=>k.startsWith(p)).forEach(k=>{drop(k);upd(k)});bar()};
   window.isoDropSet=sid=>{[...S.keys()].filter(k=>k.startsWith('kml:'+sid+':')).forEach(k=>{drop(k);upd(k)});bar()};
   /* titik KML dihapus/diubah jenis/kartu dihapus atau disembunyikan -> jangkauannya ikut hilang */
   window.isoKmlSync=()=>{const P=new Set((window.kmlOdpPts?kmlOdpPts(null,1):[]).map(p=>p.k));let ch=0;
@@ -2304,10 +2306,10 @@ try{if(localStorage.getItem('odpMin')==='1')setMin(true)}catch(e){}
       <tr><td>Kondisi rumah</td><td>${nice(p.c)}</td></tr><tr><td>Material</td><td>${nice(p.m)}</td></tr><tr><td>Kendaraan</td><td>${nice(p.v)}</td></tr>
       ${p.sz?`<tr><td>Ukuran rumah</td><td>${nice(p.sz)}</td></tr>`:''}<tr><td>ID bangunan</td><td>${esc(p.b)}</td></tr><tr><td>Home ID</td><td>${esc(p.h)}</td></tr>
       <tr><td>Koordinat</td><td style="font-family:monospace">${ll}</td></tr></table>
-      ${p.u?`<a href="${esc(p.u)}" target="_blank" rel="noopener"><img src="${esc(p.u)}" alt="Foto street view" loading="lazy" style="display:block;width:100%;max-height:220px;object-fit:cover;border-radius:8px;margin-top:8px;background:#eee" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'hint',textContent:'Foto tidak bisa dimuat.'}))"></a><div class="hint" style="margin-top:4px">Ketuk foto untuk membuka ukuran penuh.</div>`:'<div class="hint" style="margin-top:8px">Tidak ada foto street view.</div>'}
+      ${p.u?`<a class="dsiph" href="${esc(p.u)}" target="_blank" rel="noopener"><img src="${esc(p.u)}" alt="Foto street view" loading="lazy" style="display:block;width:100%;max-height:220px;object-fit:cover;border-radius:8px;margin-top:8px;background:#eee" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'hint',textContent:'Foto tidak bisa dimuat.'}))"></a><div class="hint" style="margin-top:4px">Ketuk foto untuk membuka ukuran penuh.</div>`:'<div class="hint" style="margin-top:8px">Tidak ada foto street view.</div>'}
       <div class="acts"><button class="g" data-act="copy" data-v="${ll}">Salin koordinat</button><button class="g" data-act="copy" data-v="https://www.google.com/maps?q=${p.la},${p.lo}">Salin link Gmaps</button></div></div>`}
   function openP(s,p){L.popup({maxWidth:300,minWidth:240,offset:[0,-4]}).setLatLng([p.la,p.lo]).setContent(pop(s,p)).openOn(map)}
-  function draw(){lay.clearLayers();hullL.clearLayers();if(usKey&&(!window.DEPON||!sets.some(s=>s.on&&usKey.startsWith(s.id+'|')))){usL.clearLayers();usKey=null}if(!window.DEPON)return;const z=map.getZoom(),B=map.getBounds().pad(.2);
+  function draw(){lay.clearLayers();hullL.clearLayers();if(usKey&&(!window.DEPON||!sets.some(s=>s.on&&usKey.startsWith(s.id+'|')))){usL.clearLayers();usKey=null;dropIso('dsi:')}if(!window.DEPON)return;const z=map.getZoom(),B=map.getBounds().pad(.2);
     for(const s of sets){if(!s.on)continue;
       const byPoly={};s.p.forEach(p=>{(byPoly[p.poly]=byPoly[p.poly]||[]).push([p.la,p.lo])});
       Object.entries(byPoly).forEach(([nm,P])=>{const k=s.id+'|'+nm;if(!SHP.has(k))SHP.set(k,shape(P));const R=SHP.get(k);if(R.length)L.polygon(R.map(r=>[r]),{color:COL,weight:2,dashArray:'7 5',fillColor:COL,fillOpacity:.05,interactive:false}).addTo(hullL)});
@@ -2352,6 +2354,7 @@ try{if(localStorage.getItem('odpMin')==='1')setMin(true)}catch(e){}
     /* jarak tarik dari tiang di titik jalan terdekat rumah/ODP i ke rumah j: jalan + jarak rumah j ke jalan */
     const dist=(i,j)=>{if(i===j)return sn(i);if(!rd)return dm(A[i].la,A[i].lo,A[j].la,A[j].lo);const r=rd.pr[i<j?i+','+j:j+','+i];return r==null?Infinity:r+sn(j)+(A[i].o?sn(i):0)};
     let near=null,nd=Infinity;pro.forEach(p=>cand.forEach(o=>{const d=dm(p.la,p.lo,o[1],o[2]);if(d<nd){nd=d;near=o}}));
+    const exAll=cand.filter(o=>P.some(p=>dm(p.la,p.lo,o[1],o[2])<=RAD)).sort((x,y)=>(+y[3]||0)-(+x[3]||0)),portAll=exAll.reduce((a,o)=>a+(+o[3]||0),0);
     if(!np)P.forEach(p=>cand.forEach(o=>{const d=dm(p.la,p.lo,o[1],o[2]);if(d<nd){nd=d;near=o}}));
     /* ODP existing: tiap ODP melayani prospek terdekat sampai sisa port habis */
     const cov=new Set();let exN=0,port=0;ex.forEach((o,ei)=>{const ai=np+ei,hs=pro.map((p,j)=>[j,dist(ai,j)]).filter(x=>x[1]<=RAD).sort((a,b)=>a[1]-b[1]);if(!hs.length)return;exN++;port+=+o[3]||0;
@@ -2375,13 +2378,13 @@ try{if(localStorage.getItem('odpMin')==='1')setMin(true)}catch(e){}
     const inNew=own.size,sc=U.length-inNew,covN=cov.size;
     const modNew=Math.round(ok.reduce((a,o)=>a+o.mod,0)),occ=ok.length?modNew/(ok.length*CAP):0;
     let rek,why;
-    if(!np){rek='DROP';why='Tidak ada prospek High, Medium, atau Low.'}
+    if(!np){rek='DROP';why='Tidak ada prospek High, Medium, atau Low.'+(exAll.length?' Area sudah dilayani ODP existing.':'')}
     else if(covN>=.7*np){rek='PAKAI EXISTING';why=`${covN} dari ${np} prospek terjangkau ODP existing. Jual langsung.`}
     else if(!ok.length){rek='DROP';why='Prospek terpencar, tidak cukup untuk 1 ODP.'}
     else if(nd>JOK){rek='LANJUT';why=`Belum ada ODP dalam 1 km (terdekat ${fmtJ(nd)}). Feeder perlu dicek SDI.`}
     else if(occ>=OCCOK){rek='LANJUT';why=`Perkiraan okupansi ODP baru ${Math.round(occ*100)}%, layak.`}
     else{rek='TINJAU';why=`Ada ODP existing ${fmtJ(nd)}, perkiraan okupansi ODP baru hanya ${Math.round(occ*100)}%.`}
-    const r={nm,n:P.length,c,pro:np,kons:dem('kons'),mod:dem('mod'),opt:dem('opt'),near,nd,exN,port,covN,ok,inNew,sc,occ,rek,why,road:!!rd,fail:FAIL.has(k)};ANA.set(k,r);return r}
+    const r={exAll,portAll,nm,n:P.length,c,pro:np,kons:dem('kons'),mod:dem('mod'),opt:dem('opt'),near,nd,exN,port,covN,ok,inNew,sc,occ,rek,why,road:!!rd,fail:FAIL.has(k)};ANA.set(k,r);return r}
   function anaHtml(r){const pc=v=>r.n?String(Math.round(v/r.n*1000)/10).replace('.',',')+'%':'-',g=k=>r.c[k]||0;
     return `<div class="pop"><button class="xclose" data-act="close">Tutup</button><h3>Analisis · ${esc(r.nm)}</h3>
       <div style="background:${RC[r.rek]};color:#fff;font-weight:600;border-radius:8px;padding:6px 10px;margin:6px 0 4px;text-align:center;letter-spacing:.5px">${r.rek}</div>
@@ -2389,7 +2392,7 @@ try{if(localStorage.getItem('odpMin')==='1')setMin(true)}catch(e){}
       <tr><td>Bangunan</td><td>${r.n} · prospek <b>${r.pro}</b> (${pc(r.pro)})</td></tr>
       <tr><td>H / M / L</td><td>${g('HIGH')} / ${g('MEDIUM')} / ${g('LOW')} · Inv ${g('INVALID')} · Rjct ${g('REJECTED')}</td></tr>
       <tr><td>Potensi demand</td><td>Kons. <b>${r.kons}</b> <span class="dsip">${['HIGH','MEDIUM','LOW'].map(x=>RATE.kons[x]*100+'%').join('/')}</span><br>Mod. <b>${r.mod}</b> <span class="dsip">${['HIGH','MEDIUM','LOW'].map(x=>RATE.mod[x]*100+'%').join('/')}</span><br>Opt. <b>${r.opt}</b> <span class="dsip">${['HIGH','MEDIUM','LOW'].map(x=>RATE.opt[x]*100+'%').join('/')}</span></td></tr>
-      <tr><td>ODP existing</td><td>${r.exN?`${r.exN} ODP · sisa ${r.port} port · ${r.covN} prospek`:'Tidak ada dalam 250 m'}</td></tr>
+      <tr><td>ODP existing</td><td>${r.exAll.length?`${r.exAll.length} ODP dalam 250 m · sisa ${r.portAll} port${r.pro?` · ${r.covN} prospek terjangkau`:''}${r.exAll.length<=3?'<br><span class="dsip">'+r.exAll.map(o=>esc(o[0])+' (sisa '+(+o[3]||0)+')').join(', ')+'</span>':''}`:'Tidak ada dalam 250 m'}</td></tr>
       <tr><td>ODP baru</td><td><b>${r.ok.length} ODP</b> · ${r.inNew} prospek${r.sc?` · ${r.sc} terpencar`:''}</td></tr>
       <tr><td>ODP terdekat</td><td>${r.near?esc(r.near[0])+' · '+fmtJ(r.nd):'-'}</td></tr>
 </table>
@@ -2399,10 +2402,11 @@ try{if(localStorage.getItem('odpMin')==='1')setMin(true)}catch(e){}
     const R=SHP.get(key),B=L.latLngBounds((R&&R.length?R.flat():P.map(p=>[p.la,p.lo])));if(!keep)map.fitBounds(B.pad(.15));
     L.popup({maxWidth:320,minWidth:260,autoPanPaddingTopLeft:[20,110],className:'anaPop'}).setLatLng([B.getNorth(),B.getCenter().lng]).setContent(anaHtml(r)).openOn(map);anaKey=key}
   map.on('popupclose',e=>{if(e.popup.options.className==='anaPop'){anaKey=null;card()}});
-  function showUs(key){usL.clearLayers();if(usKey===key){usKey=null;card();return}usKey=key;const s=findSet(key);if(!s){usKey=null;return}const r=analyze(s,key.slice(key.indexOf('|')+1));
+  const dropIso=p=>{if(window.isoDropPre)isoDropPre(p)};
+  function showUs(key){usL.clearLayers();dropIso('dsi:');if(usKey===key){usKey=null;card();return}usKey=key;const s=findSet(key);if(!s){usKey=null;return}const r=analyze(s,key.slice(key.indexOf('|')+1));
     r.ok.forEach((o,i)=>{const m=L.marker([o.la,o.lo],{pane:'dsiP',icon:L.divIcon({className:'',html:`<span class="dsiu">${i+1}</span>`,iconSize:[0,0]})});
       const ll=o.la.toFixed(6)+', '+o.lo.toFixed(6);
-      m.bindPopup(`<div class="pop"><button class="xclose" data-act="close">Tutup</button><h3>Usulan ODP ${i+1}</h3><table><tr><td>Prospek terjangkau</td><td>${o.h.length} rumah (${['HIGH','MEDIUM','LOW'].map(k=>o.h.filter(p=>p.p===k).length).join(' / ')} H/M/L)</td></tr><tr><td>Perkiraan pelanggan</td><td>±${Math.max(1,Math.round(o.mod))} (moderat)</td></tr><tr><td>Rumah terjauh</td><td>${fmtJ(o.far)} ${r.road?'lewat jalan':'garis lurus'}</td></tr><tr><td>Koordinat</td><td style="font-family:monospace">${ll}</td></tr></table><div class="acts"><button class="g" data-act="copy" data-v="${ll}">Salin koordinat</button><button class="g" data-act="copy" data-v="https://www.google.com/maps?q=${o.la},${o.lo}">Salin link Gmaps</button>${window.isoBtn?isoBtn(+o.la.toFixed(6),+o.lo.toFixed(6),'Usulan ODP '+(i+1),'odp'):''}</div></div>`,{maxWidth:300,minWidth:220});
+      m.bindPopup(`<div class="pop"><button class="xclose" data-act="close">Tutup</button><h3>Usulan ODP ${i+1}</h3><table><tr><td>Prospek terjangkau</td><td>${o.h.length} rumah (${['HIGH','MEDIUM','LOW'].map(k=>o.h.filter(p=>p.p===k).length).join(' / ')} H/M/L)</td></tr><tr><td>Perkiraan pelanggan</td><td>±${Math.max(1,Math.round(o.mod))} (moderat)</td></tr><tr><td>Rumah terjauh</td><td>${fmtJ(o.far)} ${r.road?'lewat jalan':'garis lurus'}</td></tr><tr><td>Koordinat</td><td style="font-family:monospace">${ll}</td></tr></table><div class="acts"><button class="g" data-act="copy" data-v="${ll}">Salin koordinat</button><button class="g" data-act="copy" data-v="https://www.google.com/maps?q=${o.la},${o.lo}">Salin link Gmaps</button>${window.isoBtn?isoBtn(+o.la.toFixed(6),+o.lo.toFixed(6),'Usulan ODP '+(i+1),'odp','dsi:'+s.id+':'+polysOf(s).indexOf(key.slice(key.indexOf('|')+1))+':'+(i+1)):''}</div></div>`,{maxWidth:300,minWidth:220});
       m.addTo(usL)});card()}
   function anaCard(s){return polysOf(s).map(nm=>{const key=s.id+'|'+nm,q=RQ.get(key),r=analyze(s,nm),multi=polysOf(s).length>1;
       const st=q?`<span class="dsiw">Menghitung jarak darat ${q.done}/${q.tot}…</span>`:'';
@@ -2427,7 +2431,7 @@ try{if(localStorage.getItem('odpMin')==='1')setMin(true)}catch(e){}
   document.getElementById('sList').addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(!b)return;const id=+b.closest('li').dataset.id,s=sets.find(x=>x.id===id);if(!s)return;
     if(b.dataset.s==='tg'){s.on=!s.on}
     if(b.dataset.s==='zm'){s.on=true;map.fitBounds(L.latLngBounds(s.p.map(p=>[p.la,p.lo])).pad(.1))}
-    if(b.dataset.s==='rm'){const go=()=>{sets=sets.filter(x=>x!==s);if(usKey&&usKey.startsWith(s.id+'|')){usL.clearLayers();usKey=null}if(anaKey&&anaKey.startsWith(s.id+'|'))map.closePopup();save();card();redraw()};if(window.depAsk)depAsk('Hapus CSV "'+s.name+'" dari peta?').then(ok=>{if(ok)go()});else if(confirm('Hapus CSV ini dari peta?'))go();return}
+    if(b.dataset.s==='rm'){const go=()=>{sets=sets.filter(x=>x!==s);dropIso('dsi:'+s.id+':');if(usKey&&usKey.startsWith(s.id+'|')){usL.clearLayers();usKey=null}if(anaKey&&anaKey.startsWith(s.id+'|'))map.closePopup();save();card();redraw()};if(window.depAsk)depAsk('Hapus CSV "'+s.name+'" dari peta?').then(ok=>{if(ok)go()});else if(confirm('Hapus CSV ini dari peta?'))go();return}
     save();card();redraw()});
   async function imp(f){const t=await f.text(),R=parseCsv(t.replace(/^\uFEFF/,''));if(R.length<2){alert('CSV kosong.');return}
     const H=R[0].map(x=>x.trim().toLowerCase()),ix=k=>H.findIndex(h=>h.includes(k));
