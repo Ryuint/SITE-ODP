@@ -756,6 +756,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 .dlist button{border:0;background:transparent;color:var(--accent);font:inherit;font-weight:600;cursor:pointer;padding:2px 4px}
 .dlist .pno{min-width:18px;height:18px;border-radius:9px;background:#111418;color:#fff;box-shadow:0 0 0 1.5px #fff,0 0 0 2.5px #111418;font-size:10px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex:none;padding:0 4px;box-sizing:border-box}
 .dlist .sw{width:10px;height:10px;border-radius:3px;flex:none}
+.dsif{display:flex;flex-wrap:wrap;gap:4px 12px;margin:6px 0 2px;font-size:12px;color:var(--muted)}.dsif label{display:inline-flex;align-items:center;gap:5px;cursor:pointer}.dsif input{margin:0}.dsif .dsib{transform:none;cursor:pointer}
 .dsib{display:inline-block;transform:translate(-50%,-50%);background:#283593;color:#fff;border:1.5px solid #fff;border-radius:9px;font:700 9px/13px Roboto,Arial,sans-serif;padding:0 4px;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.45);cursor:pointer}
 #isoWarn{position:fixed;inset:0;z-index:3000;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:20px}#isoWarn[hidden]{display:none}#isoWarn>div{background:var(--panel);color:var(--fg);border-radius:16px;padding:18px 20px;max-width:360px;width:100%;box-shadow:0 10px 32px rgba(0,0,0,.3)}#isoWarn h4{margin:0 0 8px;font-size:15px}#isoWarn p{margin:0 0 14px;font-size:13px;line-height:1.45}#isoWarn .row{display:flex;justify-content:flex-end}#isoWarn button{border:0;border-radius:10px;padding:8px 16px;font:inherit;font-weight:600;background:var(--accent);color:var(--accent-fg);cursor:pointer}
 .dlist .diso{display:flex;justify-content:flex-end;margin-top:1px}
@@ -1003,7 +1004,7 @@ button.ghost{border:1.5px solid var(--line);background:transparent}
       <label class="lbl" style="margin-top:12px">KML yang diimpor</label>
       <p class="hint" style="margin:0 0 6px">Tidak ikut tombol Simpan KML di atas. Ketuk titik untuk ubah jenis (mis. TN jadi TE) atau hapus, lalu simpan lewat Simpan KML di kartunya. Tetap tersimpan di browser ini sampai dihapus.</p>
       <ul class="klist" id="kList"></ul>
-      <div id="sWrap" hidden><label class="lbl" style="margin-top:12px">CSV validasi DSI</label><p class="hint" style="margin:0 0 6px">Titik bangunan dari file Validation Polygon DSI. Label: H = High, M = Medium, L = Low, Inv = Invalid, Rjct = Rejected. Label tampil mulai zoom 16; garis putus-putus = batas polygon perkiraan.</p><ul class="klist" id="sList"></ul></div>
+      <div id="sWrap" hidden><label class="lbl" style="margin-top:12px">CSV validasi DSI</label><p class="hint" style="margin:0 0 6px">Titik bangunan dari file Validation Polygon DSI. Label: H = High, M = Medium, L = Low, Inv = Invalid, Rjct = Rejected. Label tampil mulai zoom 16; centang label di kartu untuk memilih yang ditampilkan. Garis putus-putus = batas polygon perkiraan.</p><ul class="klist" id="sList"></ul></div>
       <p class="hint" id="dHint">Data bangunan: Google Open Buildings v3 dan Microsoft Building Footprints (deteksi AI dari citra satelit). Kotak penuh = pasti (Google, keyakinan &ge;65%, atap &ge;15 m&sup2;), dipakai untuk hitungan utama. Kotak garis = kemungkinan (atap kecil atau hanya terdeteksi Microsoft). Masih bisa termasuk gudang, sekolah, atau kandang, dan bangunan yang lebih baru dari citra AI belum ada.</p>
     </div>
     <div>
@@ -2285,7 +2286,7 @@ try{if(localStorage.getItem('odpMin')==='1')setMin(true)}catch(e){}
       const byPoly={};s.p.forEach(p=>{(byPoly[p.poly]=byPoly[p.poly]||[]).push([p.la,p.lo])});
       Object.entries(byPoly).forEach(([nm,P])=>{const h=hull(P);if(h.length>=3)L.polygon(h,{color:COL,weight:2,dashArray:'7 5',fillColor:COL,fillOpacity:.04,interactive:false}).addTo(hullL)
         .bindTooltip(nm+' (batas perkiraan)',{sticky:true})});
-      for(const p of s.p){if(!B.contains([p.la,p.lo]))continue;
+      const hid=s.hid||[];for(const p of s.p){if(hid.includes(p.p)||!B.contains([p.la,p.lo]))continue;
         if(z>=16){const m=L.marker([p.la,p.lo],{pane:'dsiP',icon:L.divIcon({className:'',html:`<span class="dsib">${LBL[p.p]||'?'}</span>`,iconSize:[0,0]})});m.on('click',()=>openP(s,p));m.addTo(lay)}
         else{const m=L.circleMarker([p.la,p.lo],{renderer:rr,radius:3.5,color:'#fff',weight:1,fillColor:COL,fillOpacity:1});m.on('click',()=>openP(s,p));m.addTo(lay)}}}}
   let tm;const redraw=()=>{clearTimeout(tm);tm=setTimeout(draw,60)};map.on('moveend zoomend',redraw);
@@ -2293,8 +2294,11 @@ try{if(localStorage.getItem('odpMin')==='1')setMin(true)}catch(e){}
     ul.innerHTML=sets.map(s=>{const c={};s.p.forEach(p=>c[p.p]=(c[p.p]||0)+1);
       const polys=[...new Set(s.p.map(p=>p.poly))];
       return `<li data-id="${s.id}" class="${s.on?'':'off'}"><div class="kh"><span class="lsw" style="background:${COL}"></span><b>${esc(polys.length===1?polys[0]:s.name)}</b></div>
-        <div class="km">${s.p.length} bangunan${polys.length>1?' · '+polys.length+' polygon':''}<br>${ORD.filter(k=>c[k]).map(k=>`${LBL[k]} ${c[k]}`).join(' · ')}</div>
+        <div class="km">${s.p.length} bangunan${polys.length>1?' · '+polys.length+' polygon':''}</div>
+        <div class="dsif">${ORD.filter(k=>c[k]).map(k=>`<label><input type="checkbox" data-f="${k}"${(s.hid||[]).includes(k)?'':' checked'}><span class="dsib">${LBL[k]}</span> ${c[k]}</label>`).join('')}</div>
         <div class="kh" style="margin-top:4px;flex-wrap:wrap"><button data-s="tg">${s.on?'Sembunyikan':'Tampilkan'}</button><button data-s="zm">Lihat</button><button data-s="rm">Hapus</button></div></li>`}).join('')}
+  document.getElementById('sList').addEventListener('change',e=>{const x=e.target.closest('input[data-f]');if(!x)return;const s=sets.find(v=>v.id===+x.closest('li').dataset.id);if(!s)return;
+    const h=new Set(s.hid||[]);x.checked?h.delete(x.dataset.f):h.add(x.dataset.f);s.hid=[...h];if(!s.on){s.on=true;card()}save();redraw()});
   document.getElementById('sList').addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(!b)return;const id=+b.closest('li').dataset.id,s=sets.find(x=>x.id===id);if(!s)return;
     if(b.dataset.s==='tg'){s.on=!s.on}
     if(b.dataset.s==='zm'){s.on=true;map.fitBounds(L.latLngBounds(s.p.map(p=>[p.la,p.lo])).pad(.1))}
