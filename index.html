@@ -753,6 +753,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 #dHint{margin-top:14px;padding-top:10px;border-top:1px dashed var(--line)}
 .dstl{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;color:#fff;font:600 10px Poppins,sans-serif;padding:1px 6px;border-radius:6px;border:1px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.35)}
 .chk label.kNo{display:none!important}
+#modeTag{font-size:11px;font-weight:500;color:var(--muted);white-space:nowrap}#modeTag.dep{color:var(--accent);font-weight:600}
 .dlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
 .dlist li{border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:12px}
 .dlist .dh{display:flex;gap:6px;align-items:center}
@@ -982,7 +983,7 @@ button.ghost{border:1.5px solid var(--line);background:transparent}
 
 <section id="ctrl" class="panel" aria-label="Kontrol peta">
   <header>
-    <div><h1>Peta ODP dan Site</h1><span class="count" id="count"></span></div>
+    <div><h1>Peta ODP dan Site <small id="modeTag">(mode reguler)</small></h1><span class="count" id="count"></span></div>
     <button id="toggle" type="button" aria-expanded="true" aria-controls="body">Kecilkan</button>
   </header>
   <div id="body">
@@ -2194,7 +2195,7 @@ function vis(){const d=!!window.DEPON;document.querySelectorAll('.kTg').forEach(
   {const fp=$('fProg');const w=fp&&(fp.closest('.fc')||fp.parentElement);if(w)w.classList.toggle('depHide',d)}
   $('bLop').hidden=!d;$('lopSec').hidden=!(d&&lopOn)}
 $('bLop').onclick=()=>{lopOn=!lopOn;$('bLop').classList.toggle('on',lopOn);vis();applyAll();if(lopOn)loadLop(false)};
-$('bDep').addEventListener('click',()=>{vis();applyAll();if(window.DEPON)renderImp();if(window.DEPON&&lopOn&&!LIST)loadLop(false)});
+$('bDep').addEventListener('click',()=>{const t=$('modeTag');if(t){t.textContent=window.DEPON?'(mode deployment)':'(mode reguler)';t.classList.toggle('dep',!!window.DEPON)}vis();applyAll();if(window.DEPON)renderImp();if(window.DEPON&&lopOn&&!LIST)loadLop(false)});
 vis();
 })();
 
