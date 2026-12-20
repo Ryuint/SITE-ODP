@@ -747,6 +747,12 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 #ryAsk{position:fixed;inset:0;z-index:3000;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:20px}#ryAsk>div{background:var(--panel);color:var(--fg);border-radius:16px;padding:18px 20px;max-width:360px;width:100%;box-shadow:0 10px 32px rgba(0,0,0,.3)}#ryAsk h4{margin:0 0 8px;font-size:15px}#ryAsk p{margin:0 0 14px;font-size:13px}#ryAsk .row{justify-content:flex-end;gap:8px}
 .dt-leg{display:flex;flex-direction:column;gap:2px;margin-top:6px;font-size:11px}.dt-leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;opacity:.8;vertical-align:-1px}
 .dsum{font-size:12px;color:var(--muted);margin-bottom:6px}
+.lbl.sec{display:flex;align-items:center;gap:8px;margin:18px 0 6px;padding-top:12px;border-top:1px solid var(--line);font-size:13px;font-weight:700;color:var(--fg);letter-spacing:.2px}
+.lbl.sec::before{content:'';flex:none;width:5px;height:16px;border-radius:3px;background:var(--accent)}
+.lbl.sec-k::before{background:#ff9800}.lbl.sec-c::before{background:#3949ab}
+#dHint{margin-top:14px;padding-top:10px;border-top:1px dashed var(--line)}
+.dstl{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;color:#fff;font:600 10px Poppins,sans-serif;padding:1px 6px;border-radius:6px;border:1px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.35)}
+.chk label.kNo{display:none!important}
 .dlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
 .dlist li{border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:12px}
 .dlist .dh{display:flex;gap:6px;align-items:center}
@@ -997,7 +1003,7 @@ button.ghost{border:1.5px solid var(--line);background:transparent}
       <label class="lbl" for="dPct" style="margin-top:10px">Asumsi bangunan yang berupa rumah</label>
       <div class="row" style="align-items:center"><input type="range" id="dPct" min="30" max="100" step="5" value="70" style="flex:1"><b id="dPctV" style="min-width:42px;text-align:right">70%</b></div>
       <p class="hint" style="margin-top:2px">Sisanya dianggap dapur terpisah, lumbung, kandang, kuburan, atau bangunan kosong. Dipakai untuk menghitung perkiraan rumah dan kebutuhan ODP.</p>
-      <label class="lbl" style="margin-top:10px">Polygon, garis, dan placemark</label>
+      <label class="lbl sec sec-d">Polygon, garis, dan placemark</label>
       <div class="dsum" id="dSum"></div>
       <ul class="dlist" id="dList"></ul>
       <label class="lbl" for="dName" style="margin-top:10px">Nama file KML</label>
@@ -1008,10 +1014,10 @@ button.ghost{border:1.5px solid var(--line);background:transparent}
         <input type="file" id="dFile" accept=".kml,.kmz,application/vnd.google-earth.kml+xml,application/vnd.google-earth.kmz" hidden>
       </div>
       <button class="btn ghost" id="dClr" type="button" style="width:100%;margin-top:6px">Hapus semua</button>
-      <label class="lbl" style="margin-top:12px">KML yang diimpor</label>
-      <p class="hint" style="margin:0 0 6px">Tidak ikut tombol Simpan KML di atas. Ketuk titik untuk ubah jenis (mis. TN jadi TE) atau hapus, lalu simpan lewat Simpan KML di kartunya. Tetap tersimpan di browser ini sampai dihapus.</p>
+      <label class="lbl sec sec-k">KML yang diimpor</label>
+      <p class="hint" style="margin:0 0 6px">Untuk KML berisi titik (mis. feedback SDI). KML yang isinya hanya polygon langsung masuk ke daftar Polygon di atas. Tidak ikut tombol Simpan semua KML. Ketuk titik untuk ubah jenis (mis. TN jadi TE) atau hapus, lalu simpan lewat Simpan KML di kartunya. Tetap tersimpan di browser ini sampai dihapus.</p>
       <ul class="klist" id="kList"></ul>
-      <div id="sWrap" hidden><label class="lbl" style="margin-top:12px">CSV validasi DSI</label><p class="hint" style="margin:0 0 6px">Titik bangunan dari file Validation Polygon DSI. Label: H = High, M = Medium, L = Low, Inv = Invalid, Rjct = Rejected. Label tampil mulai zoom 16; centang label di kartu untuk memilih yang ditampilkan (Rjct mati dulu, seperti di DSI). Garis putus-putus = batas polygon perkiraan; rekomendasi, detail analisis, dan usulan ODP ada di kartunya.</p><ul class="klist" id="sList"></ul></div>
+      <div id="sWrap" hidden><label class="lbl sec sec-c">CSV validasi DSI</label><p class="hint" style="margin:0 0 6px">Titik bangunan dari file Validation Polygon DSI. Label: H = High, M = Medium, L = Low, Inv = Invalid, Rjct = Rejected. Label tampil mulai zoom 16; centang label di kartu untuk memilih yang ditampilkan (Rjct mati dulu, seperti di DSI). Garis putus-putus = batas polygon perkiraan; rekomendasi, detail analisis, dan usulan ODP ada di kartunya.</p><ul class="klist" id="sList"></ul></div>
       <p class="hint" id="dHint">Data bangunan: Google Open Buildings v3 dan Microsoft Building Footprints (deteksi AI dari citra satelit). Kotak penuh = pasti (Google, keyakinan &ge;65%, atap &ge;15 m&sup2;), dipakai untuk hitungan utama. Kotak garis = kemungkinan (atap kecil atau hanya terdeteksi Microsoft). Masih bisa termasuk gudang, sekolah, atau kandang, dan bangunan yang lebih baru dari citra AI belum ada.</p>
     </div>
     <div>
@@ -1063,8 +1069,10 @@ button.ghost{border:1.5px solid var(--line);background:transparent}
         <label class="kTg depHide"><input type="checkbox" data-k="tn" checked> TN</label>
         <label class="kTg depHide"><input type="checkbox" data-k="hh" checked> Calang/HH</label>
         <label class="kTg depHide"><input type="checkbox" data-k="kab" checked> Kabel/garis</label>
-        <label><input type="checkbox" id="cRad"> Radius 250 m</label>
+        <label><input type="checkbox" id="cRad"> Radius ODP 250 m</label>
         <label class="pinRx depHide"><input type="checkbox" id="cPinR"> Radius placemark 250 m</label>
+        <label class="pinDx depHide"><input type="checkbox" id="cPinD"> Jarak placemark–ODP</label>
+        <label class="pinDx depHide"><input type="checkbox" id="cPinP"> Jarak antar placemark</label>
         <label><input type="checkbox" id="cSite"> Site</label>
         <label><input type="checkbox" id="cClu"> Kelompokkan</label>
         <label class="kTg depHide"><input type="checkbox" data-k="cat"> Catuan</label>
@@ -2053,7 +2061,8 @@ function build(s){unbuild(s);s.ly={};Object.keys(show).forEach(k=>s.ly[k]=(k==='
 function apply(s){const d=!!window.DEPON,vis=d&&s.on&&(s.kind==='imp'||((s.kind==='usul'?lUs:lVe)&&lopOn));
   Object.keys(s.ly).forEach(k=>{const v=vis&&show[k];if(v)grp.addLayer(s.ly[k]);else grp.removeLayer(s.ly[k])});
   if(s.lbl){if(vis)grp.addLayer(s.lbl);else grp.removeLayer(s.lbl)}}
-const applyAll=()=>{sets.forEach(apply);if(window.DEPON&&cmp)cmpL.addTo(map);else map.removeLayer(cmpL)};
+function syncTg(){const have=new Set();const lop=s=>{try{return lopOn&&(s.kind==='usul'?lUs:lVe)}catch(e){return false}};sets.forEach(s=>{if(s.kind==='imp'||lop(s))s.f.forEach(f=>have.add(f.k))});document.querySelectorAll('.kTg').forEach(l=>l.classList.toggle('kNo',!have.has(l.querySelector('input').dataset.k)))}
+const applyAll=()=>{syncTg();sets.forEach(apply);if(window.DEPON&&cmp)cmpL.addTo(map);else map.removeLayer(cmpL)};
 document.querySelectorAll('.kTg input').forEach(c=>c.onchange=()=>{show[c.dataset.k]=c.checked?1:0;applyAll();if(c.dataset.k==='kab'&&$('cLine').checked!==c.checked){$('cLine').checked=c.checked;$('cLine').onchange()}});
 $('cLine').closest('label').classList.add('gone');
 function zoomTo(s){if(!s.bb)return;const cp=covPad();map.fitBounds(s.bb,{maxZoom:18,paddingTopLeft:[(cp.l||0)+10,10],paddingBottomRight:[10,(cp.b||0)+10]})}
@@ -2070,7 +2079,7 @@ function polyCard(s){const ps=s.f.filter(f=>f.k==='poly');if(ps.length!==1)retur
   const k='pi:'+s.id+':'+f.id+':'+f.P.length;let info=PI.get(k);
   if(info===undefined&&window.depPolyInfo&&window.DEPON){PI.set(k,null);depPolyInfo(f.P).then(h=>{PI.set(k,h);renderImp()}).catch(()=>PI.delete(k))}
   return `${kv.length?`<div class="km">${kv.map(([a,b])=>`${esc(a)} <b>${esc(b)}</b>`).join(' · ')}</div>`:''}<div class="km">${info||'Menghitung isi polygon…'}</div>`}
-function renderImp(){if(window.isoKmlSync)setTimeout(isoKmlSync);const im=sets.filter(s=>s.kind==='imp');
+function renderImp(){syncTg();if(window.isoKmlSync)setTimeout(isoKmlSync);const im=sets.filter(s=>s.kind==='imp');
   const pOnly=s=>s.f.length>0&&s.f.every(f=>f.k==='poly'),others=s=>pOnly(s)?[]:im.filter(x=>x!==s&&!pOnly(x));
   $('kList').innerHTML=im.length?im.map(s=>`<li data-id="${s.id}" class="${s.on?'':'off'}"><div class="kh"><span class="lsw" style="background:${s.col}"></span><b>${esc(s.name)}</b>${s.ed?`<em class="ked">${s.ed} edit</em>`:''}</div>${s.f.length===1&&s.f[0].k==='poly'?'':`<div class="km">${sumTxt(s)}</div>`}${polyCard(s)}${cmp&&cmp.b===s?`<div class="kcm">${cmp.html}</div>`:''}<div class="kh" style="margin-top:4px;flex-wrap:wrap"><button data-k="tg">${s.on?'Sembunyikan':'Tampilkan'}</button><button data-k="zm">Lihat</button>${s.hist.length?'<button data-k="un">Urung</button>':''}<button data-k="sv">Simpan KML</button>${others(s).length?(cmp&&cmp.b===s?'<button data-k="cx">Tutup banding</button>':(others(s).length>1?`<select class="kcmp" aria-label="Bandingkan dengan">${others(s).map(o=>`<option value="${o.id}">${esc(o.name)}</option>`).join('')}</select>`:'')+'<button data-k="cm">Bandingkan</button>'):''}<button data-k="rm">Hapus</button></div>${s.f.some(f=>f.k==='odp'&&f.P.length===1)?`<div class="kh kiso"><button data-k="iso">Jangkauan darat</button><button data-k="isox" hidden>Hapus jangkauan</button></div>`:''}</li>`).join(''):'<li style="border:0;padding:0;color:var(--muted)">Belum ada. Pakai tombol Impor KML/KMZ.</li>'}
 $('kList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const li=b.closest('li');const s=sets.find(x=>x.id==li.dataset.id);if(!s)return;
@@ -2256,6 +2265,51 @@ try{if(localStorage.getItem('odpMin')==='1')setMin(true)}catch(e){}
   let tm;const redraw=()=>{clearTimeout(tm);tm=setTimeout(draw,60)};window.pinRefresh=redraw;
   const vis=()=>{lb.classList.toggle('depHide',!window.DEPON);redraw()};
   cb.addEventListener('change',redraw);map.on('zoomend',redraw);$('bDep').addEventListener('click',()=>setTimeout(vis));vis();
+})();
+(function(){
+  /* jarak lewat jalan (OSRM): placemark ke ODP existing terdekat (biru) dan antar placemark terdekat (ungu; merah bila < 250 m). Mode DEP, mulai zoom 14 */
+  const cbO=$('cPinD'),cbP=$('cPinP'),lbs=[cbO,cbP].map(c=>c.closest('label'));cbO.checked=cbP.checked=false;map.createPane('pinDst').style.zIndex=640;map.getPane('pinDst').style.pointerEvents='none';
+  const grp=L.layerGroup().addTo(map),OS='https://router.project-osrm.org/';
+  const dm=(a,b)=>Math.hypot((b[1]-a[1])*111320*Math.cos(a[0]*Math.PI/180),(b[0]-a[0])*110574);
+  const fm=d=>d>=1000?(d/1000).toFixed(2).replace('.',',')+' km':Math.round(d)+' m';
+  const ck=p=>p[0].toFixed(6)+','+p[1].toFixed(6),RD=new Map(),RT=new Map();let last=0,gen=0;
+  const lbl=(at,t,c)=>L.marker(at,{pane:'pinDst',interactive:false,keyboard:false,icon:L.divIcon({className:'',html:`<span class="dstl" style="background:${c}">${t}</span>`,iconSize:[0,0]})});
+  async function osrm(path){const w=Math.max(0,1100-(Date.now()-last));if(w)await new Promise(r=>setTimeout(r,w));last=Date.now();
+    for(let t=0;t<2;t++){try{const r=await fetch(OS+path);if(r.ok){const j=await r.json();if(j.code==='Ok')return j}}catch(e){}await new Promise(r=>setTimeout(r,1500))}return null}
+  /* jarak jalan dari tiap placemark ke kandidat (5 ODP + 5 placemark terdekat garis lurus) dalam satu permintaan tabel */
+  async function table(P,cand){const need=P.map((p,i)=>i).filter(i=>cand[i].some(c=>!RD.has(ck(P[i])+'>'+ck(c))));if(!need.length)return true;
+    const co=[],ix=new Map(),add=p=>{const k=ck(p);if(!ix.has(k)){ix.set(k,co.length);co.push(p)}return ix.get(k)};
+    const src=[];for(const i of need){const pre=co.length,s0=add(P[i]);cand[i].forEach(add);if(co.length>100){co.length=pre;break}src.push([i,s0])}
+    if(!src.length)return false;
+    const j=await osrm('table/v1/driving/'+co.map(p=>p[1].toFixed(6)+','+p[0].toFixed(6)).join(';')+'?annotations=distance&sources='+src.map(x=>x[1]).join(';'));
+    if(!j)return false;
+    src.forEach(([i],si)=>{const sn=j.sources[si].distance||0;co.forEach((q,ci)=>{const d=j.distances[si][ci];if(d!=null)RD.set(ck(P[i])+'>'+ck(q),d+sn+(j.destinations[ci].distance||0))})});
+    return src.length===need.length||table(P,cand)}
+  async function route(a,b){const k=ck(a)+'|'+ck(b);if(RT.has(k))return RT.get(k);
+    const j=await osrm(`route/v1/driving/${a[1].toFixed(6)},${a[0].toFixed(6)};${b[1].toFixed(6)},${b[0].toFixed(6)}?overview=full&geometries=geojson`);
+    const g=j&&j.routes[0]?[a].concat(j.routes[0].geometry.coordinates.map(c=>[c[1],c[0]]),[b]):null;RT.set(k,g);return g}
+  async function draw(){const my=++gen;grp.clearLayers();const oO=cbO.checked,oP=cbP.checked;if(!(oO||oP)||!window.DEPON||!window.depPins||map.getZoom()<14)return;
+    const P=depPins().map(g=>[g.lat,g.lng]);if(!P.length)return;
+    const cand=P.map((p,i)=>{const od=[];if(oO)for(const o of ODP){if(Math.abs(o[1]-p[0])>.03||Math.abs(o[2]-p[1])>.03)continue;od.push([dm(p,[o[1],o[2]]),[o[1],o[2]],o])}
+      od.sort((a,b)=>a[0]-b[0]);const pp=oP?P.map((q,j)=>[dm(p,q),q,j]).filter(x=>x[2]!==i).sort((a,b)=>a[0]-b[0]).slice(0,5):[];return {od:od.slice(0,5),pp}});
+    const st=lbl(P[0],'Menghitung jarak lewat jalan…','#546e7a').addTo(grp);
+    const ok=await table(P,cand.map(c=>c.od.map(x=>x[1]).concat(c.pp.map(x=>x[1]))));if(my!==gen)return;grp.removeLayer(st);
+    const rd=(a,b,air)=>{const v=RD.get(ck(a)+'>'+ck(b));return v==null?(ok?Infinity:air):v};
+    const lines=[],done=new Set();
+    P.forEach((p,i)=>{const c=cand[i];
+      if(oO&&c.od.length){const b=c.od.map(x=>[rd(p,x[1],x[0]),x]).sort((a,b)=>a[0]-b[0])[0];if(isFinite(b[0]))lines.push({a:p,b:b[1][1],d:b[0],air:b[1][0],t:esc(b[1][2][0].replace(/^ODP-/,''))+' · ','c':'#0288d1',dash:'5 5'})}
+      if(oP&&c.pp.length){const b=c.pp.map(x=>[rd(p,x[1],x[0]),x]).sort((a,b)=>a[0]-b[0])[0];const k=Math.min(i,b[1][2])+','+Math.max(i,b[1][2]);
+        if(isFinite(b[0])&&!done.has(k)){done.add(k);lines.push({a:p,b:b[1][1],d:b[0],air:b[1][0],t:'',c:b[0]<250?'#d32f2f':'#7c4dff',dash:'2 5'})}}});
+    const txt=l=>ok?'jalan '+fm(l.d)+' · lurus '+fm(l.air):'lurus '+fm(l.air);
+    const put=(l,g)=>{const pl=L.polyline(g||[l.a,l.b],{pane:'pinDst',color:l.c,weight:g?3:2,dashArray:g?null:l.dash,opacity:.9,interactive:false}).addTo(grp);
+      const pts=g||[l.a,l.b],m=pts[Math.floor(pts.length/2)];l.lb=lbl(g?m:[(l.a[0]+l.b[0])/2,(l.a[1]+l.b[1])/2],l.t+txt(l),l.c).addTo(grp);l.pl=pl};
+    lines.forEach(l=>put(l,RT.get(ck(l.a)+'|'+ck(l.b))));
+    if(!ok)return;
+    for(const l of lines){if(RT.has(ck(l.a)+'|'+ck(l.b)))continue;const g=await route(l.a,l.b);if(my!==gen)return;if(g){grp.removeLayer(l.pl);grp.removeLayer(l.lb);put(l,g)}}}
+  let tm;const redraw=()=>{clearTimeout(tm);tm=setTimeout(draw,150)};
+  const prev=window.pinRefresh;window.pinRefresh=()=>{if(prev)prev();redraw()};
+  const vis=()=>{lbs.forEach(l=>l.classList.toggle('depHide',!window.DEPON));redraw()};
+  [cbO,cbP].forEach(c=>c.addEventListener('change',redraw));map.on('zoomend',redraw);$('bDep').addEventListener('click',()=>setTimeout(vis));vis();
 })();
 (function(){
   /* radius cakupan 250 m per ODP, mulai zoom 17, ikut filter; tidak disimpan */
