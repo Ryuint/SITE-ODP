@@ -987,7 +987,7 @@ button.ghost{border:1.5px solid var(--line);background:transparent}
 
 <section id="ctrl" class="panel" aria-label="Kontrol peta">
   <header>
-    <div><h1>Peta ODP dan Site <small id="modeTag">(mode reguler)</small></h1><span class="count" id="count"></span><span class="ver" id="appVer"></span></div>
+    <div><h1>Peta ODP &amp; Site <small id="modeTag">(mode reguler)</small></h1><span class="count" id="count"></span><span class="ver" id="appVer"></span></div>
     <button id="toggle" type="button" aria-expanded="true" aria-controls="body">Kecilkan</button>
   </header>
   <div id="body">
@@ -2548,7 +2548,7 @@ try{if(localStorage.getItem('odpMin')==='1')setMin(true)}catch(e){}
 <script>
 /* versi peta: dibandingkan dengan version.json di server; bila beda, minta muat ulang */
 (function(){
-  const APPV='2026.12.20-2218';
+  const APPV='2026.12.20-2228';
   const fmt=v=>{const m=String(v).match(/^(\d{4})\.(\d{2})\.(\d{2})-(\d{2})(\d{2})$/);if(!m)return v;const B=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];return `${+m[3]} ${B[m[2]-1]} ${m[1]} ${m[4]}.${m[5]}`};
   const sh=v=>{const m=String(v).match(/^\d{4}\.(\d{2})\.(\d{2})-(\d{2})(\d{2})$/);return m?`${+m[2]}-${['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'][m[1]-1]} ${m[3]}.${m[4]}`:v};const el=document.getElementById('appVer');if(el){el.textContent=' · v'+sh(APPV);el.title='Versi '+fmt(APPV)}
   let shown=false;
