@@ -760,6 +760,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 .dsib{display:inline-block;transform:translate(-50%,-50%);background:#283593;color:#fff;border:1.5px solid #fff;border-radius:9px;font:700 9px/13px Roboto,Arial,sans-serif;padding:0 4px;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.45);cursor:pointer}
 #isoWarn{position:fixed;inset:0;z-index:3000;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:20px}#isoWarn[hidden]{display:none}#isoWarn>div{background:var(--panel);color:var(--fg);border-radius:16px;padding:18px 20px;max-width:360px;width:100%;box-shadow:0 10px 32px rgba(0,0,0,.3)}#isoWarn h4{margin:0 0 8px;font-size:15px}#isoWarn p{margin:0 0 14px;font-size:13px;line-height:1.45}#isoWarn .row{display:flex;justify-content:flex-end}#isoWarn button{border:0;border-radius:10px;padding:8px 16px;font:inherit;font-weight:600;background:var(--accent);color:var(--accent-fg);cursor:pointer}
 .dlist .dsub{margin-top:6px;gap:4px}.dlist .dsub li{padding:6px 8px;border-radius:10px;background:rgba(127,127,127,.07)}.dlist .dsubh{margin-top:6px;color:var(--muted);font-size:11px}.dlist .dft{display:flex;justify-content:flex-end;margin-top:6px;border-top:1px dashed var(--line);padding-top:4px}
+.dlist textarea{flex:1;min-width:0;border:0;background:transparent;color:var(--fg);font:inherit;font-weight:600;padding:2px 0;border-bottom:1px dashed var(--line);resize:none;overflow:hidden;line-height:1.35;word-break:break-word;cursor:text}.dlist textarea:focus{outline:0;border-bottom-color:var(--accent)}
 .dlist .diso{display:flex;justify-content:flex-end;margin-top:1px}
 #map.drawing{cursor:crosshair}
 #map.drawing .leaflet-overlay-pane canvas,#map.drawing .leaflet-marker-pane,#map.drawing .leaflet-odpMk-pane{pointer-events:none}#map.odp-hov{cursor:pointer}.leaflet-odpTop-pane canvas{pointer-events:none!important}
@@ -1800,15 +1801,16 @@ async function stats(it){const P=it.P,bb=bbOf(P);await ensure(bb);let nb=0,nk=0;
   const od=[];odpIn(bb,o=>{if(pip(o[2],o[1],P))od.push(o)});const near=[];const pb=[bb[0]-.006,bb[1]-.006,bb[2]+.006,bb[3]+.006];
   odpIn(pb,o=>{if(!pip(o[2],o[1],P)&&distPoly([o[1],o[2]],P)<=500)near.push(o)});
   it.s={nb,nk,ha:area(P)/1e4,od:od.length,av:od.reduce((a,o)=>a+(+o[3]||0),0),near:near.length};}
-function polyHtml(it){const s=it.s;if(!s)return 'Menghitung…';
-  return `<b>${s.nb.toLocaleString('id-ID')} bangunan pasti</b> + ${s.nk.toLocaleString('id-ID')} kemungkinan · luas ${s.ha.toLocaleString('id-ID',{maximumFractionDigits:1})} ha<br>ODP di dalam: <b>${s.od}</b> (port tersedia ${s.av}) · ODP lain ≤500 m di luar: ${s.near}<br>Perkiraan rumah: <b>±${Math.round(s.nb*PCT/100).toLocaleString('id-ID')}</b> (${PCT}% dari bangunan pasti) · kebutuhan kasar <b>±${Math.ceil(s.nb*PCT/100/8)} ODP 8 port</b>`}
+const dsKv2=t=>String(t||'').split('\n').map(x=>x.match(/^\s*([^:]{2,30}):\s*(.+?)\s*$/)).filter(Boolean).filter(m=>!/^(area|region|branch)$/i.test(m[1].trim())).slice(0,6);
+function polyHtml(it){const s=it.s,kv=dsKv2(it.ds),hd=kv.length?kv.map(m=>`${esc(m[1].trim())} <b>${esc(m[2])}</b>`).join(' · ')+'<br>':'';if(!s)return hd+'Menghitung…';
+  return hd+`<b>${s.nb.toLocaleString('id-ID')} bangunan pasti</b> + ${s.nk.toLocaleString('id-ID')} kemungkinan · luas ${s.ha.toLocaleString('id-ID',{maximumFractionDigits:1})} ha<br>ODP di dalam: <b>${s.od}</b> (port tersedia ${s.av}) · ODP lain ≤500 m di luar: ${s.near}<br>Perkiraan rumah: <b>±${Math.round(s.nb*PCT/100).toLocaleString('id-ID')}</b> (${PCT}% dari bangunan pasti) · kebutuhan kasar <b>±${Math.ceil(s.nb*PCT/100/8)} ODP 8 port</b>`}
 function pinHtml(it){const p=it.P[0];const n=[];odpIn([p[1]-.006,p[0]-.006,p[1]+.006,p[0]+.006],o=>{const d=m2(p,[o[1],o[2]]);if(d<=500)n.push([d,o])});n.sort((a,b)=>a[0]-b[0]);
   return `${p[0].toFixed(6)}, ${p[1].toFixed(6)}<br>ODP ≤500 m: <b>${n.length}</b>${n.length?` · terdekat ${esc(n[0][1][0])} (${Math.round(n[0][0])} m, ${n[0][1][6]}, sisa ${n[0][1][3]} port)`:''}`}
 
 /* ---------- item (polygon / placemark) ---------- */
 const COLS=['#e53935','#1e88e5','#8e24aa','#fb8c00','#00897b','#6d4c41','#3949ab','#c0ca33'];
 const PINC='#111418';const pinIcon=n=>L.divIcon({className:'',html:`<svg class="dpin" viewBox="0 0 24 24"><path fill="${PINC}" stroke="#fff" stroke-width="1.2" d="M12 1.5C7.6 1.5 4.5 4.7 4.5 9c0 5.6 7.5 13.5 7.5 13.5S19.5 14.6 19.5 9c0-4.3-3.1-7.5-7.5-7.5z"/><circle cx="12" cy="9" r="5" fill="#fff"/><text x="12" y="9" text-anchor="middle" dominant-baseline="central" font-size="${n>99?5:n>9?6:7.5}" font-weight="700" font-family="Poppins,sans-serif" fill="${PINC}">${n}</text></svg>`,iconSize:[0,0]});
-function addItem(type,P,name,col,silent){const it={id:seq++,type,P,name:name||(({poly:'Polygon ',pin:'NEW ODP ',line:'Garis '})[type]+(items.filter(x=>x.type===type).length+1)),col:col||COLS[(items.length)%COLS.length]};
+function addItem(type,P,name,col,silent,ds){const it={id:seq++,type,P,ds:ds||'',name:name||(({poly:'Polygon ',pin:'NEW ODP ',line:'Garis '})[type]+(items.filter(x=>x.type===type).length+1)),col:col||COLS[(items.length)%COLS.length]};
   if(type==='poly'){it.l=L.polygon(P,{color:it.col,weight:2.5,fillOpacity:.12}).addTo(drawL)}
   else if(type==='line'){it.l=L.polyline(P,{color:it.col,weight:4,opacity:.9});if(showLine)it.l.addTo(drawL)}
   else{it.l=L.marker(P[0],{icon:pinIcon(items.filter(x=>x.type==='pin').length+1),draggable:true,pane:'odpMk'}).addTo(drawL);it.l.on('dragend',()=>{const g=it.l.getLatLng();it.P=[[g.lat,g.lng]];save();render()})}
@@ -1824,7 +1826,7 @@ function render(){if(window.pinRefresh)setTimeout(pinRefresh);if(window.isoPinSy
   const tb=ps.reduce((a,i)=>a+(i.s?i.s.nb:0),0);
   const nl=items.filter(i=>i.type==='line').length;$('dSum').textContent=items.length?`${ps.length} polygon · ${items.length-ps.length-nl} placemark${nl?' · '+nl+' garis':''} · total ${tb.toLocaleString('id-ID')} bangunan pasti di dalam polygon`:'Belum ada polygon atau placemark. Nyalakan tombol Polygon atau Placemark di bagian atas peta.';
   let pn=0;items.forEach(it=>{if(it.type==='pin'){it.no=++pn;if(/^(Placemark|NEW ODP) \d+$/.test(it.name))it.name='NEW ODP '+it.no;it.l.setIcon(pinIcon(it.no))}});
-  const li=(it,inner)=>`<li data-id="${it.id}"${inner!=null?' class="dpoly"':''}><div class="dh">${it.type==='pin'?`<span class="pno">${it.no}</span>`:`<span class="sw" style="background:${it.col}"></span>`}<input value="${esc(it.name)}" aria-label="Nama"><button data-d="zoom">Lihat</button><button data-d="del">Hapus</button></div>${it.type==='pin'&&window.isoLbl?`<div class="diso"><button data-d="iso">${isoLbl('pin:'+it.id,1)}</button></div>`:''}<div class="dm">${itHtml(it)}</div>${inner||''}</li>`;
+  const li=(it,inner)=>`<li data-id="${it.id}"${inner!=null?' class="dpoly"':''}><div class="dh">${it.type==='pin'?`<span class="pno">${it.no}</span>`:`<span class="sw" style="background:${it.col}"></span>`}<textarea rows="1" aria-label="Nama (ketuk untuk mengubah)" title="Ketuk untuk mengubah nama" spellcheck="false">${esc(it.name)}</textarea><button data-d="zoom">Lihat</button><button data-d="del">Hapus</button></div>${it.type==='pin'&&window.isoLbl?`<div class="diso"><button data-d="iso">${isoLbl('pin:'+it.id,1)}</button></div>`:''}<div class="dm">${itHtml(it)}</div>${inner||''}</li>`;
   const kids=childMap();
   L2.innerHTML=items.filter(it=>!kids.par.has(it.id)).map(it=>{if(it.type!=='poly')return li(it);const ch=kids.of.get(it.id)||[];
     return li(it,`${ch.length?`<div class="dsubh">Di dalam polygon ini: ${ch.filter(c=>c.type==='pin').length} placemark${ch.some(c=>c.type==='line')?' · '+ch.filter(c=>c.type==='line').length+' garis':''}</div><ul class="dlist dsub">${ch.map(c=>li(c)).join('')}</ul>`:'<div class="dsubh">Belum ada placemark di dalam polygon ini.</div>'}<div class="dft"><button data-d="kml">Simpan KML polygon ini</button></div>`)}).join('')}
@@ -1836,11 +1838,15 @@ $('dList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
   if(b.dataset.d==='kml'){exportKml([it,...(childMap().of.get(it.id)||[])],it.name);return}
   if(b.dataset.d==='del'){drawL.removeLayer(it.l);items.splice(items.indexOf(it),1);save();render()}
   if(b.dataset.d==='zoom'){if(it.type!=='pin')map.fitBounds(it.l.getBounds(),{maxZoom:18,paddingBottomRight:[0,covB()]});else setViewVis(it.l.getLatLng(),Math.max(map.getZoom(),17));openItem(it)}});
-$('dList').addEventListener('change',e=>{if(e.target.tagName!=='INPUT')return;const it=items.find(i=>i.id==e.target.closest('li').dataset.id);if(it){it.name=e.target.value.trim()||it.name;save();render()}});
+const fitTa=t=>{if(!t.offsetParent)return;t.style.height='auto';t.style.height=t.scrollHeight+'px'};
+$('dList').addEventListener('input',e=>{if(e.target.tagName==='TEXTAREA')fitTa(e.target)});
+$('dList').addEventListener('keydown',e=>{if(e.target.tagName==='TEXTAREA'&&e.key==='Enter'){e.preventDefault();e.target.blur()}});
+new ResizeObserver(()=>$('dList').querySelectorAll('textarea').forEach(fitTa)).observe($('dList'));
+$('dList').addEventListener('change',e=>{if(e.target.tagName!=='TEXTAREA')return;e.target.value=e.target.value.replace(/\s*\n\s*/g,' ');const it=items.find(i=>i.id==e.target.closest('li').dataset.id);if(it){it.name=e.target.value.trim()||it.name;save();render()}});
 function tbH(){const r=$('dtool').getBoundingClientRect();return r.height?Math.round(r.bottom+10):10}
 function covB(){try{return covPad().b}catch(e){return 0}}
-function save(){try{localStorage.setItem('depItems',JSON.stringify(items.map(i=>({t:i.type,P:i.P,n:i.name,c:i.col}))))}catch(e){}}
-function restore(){try{(JSON.parse(localStorage.getItem('depItems')||'[]')).forEach(o=>addItem(o.t,o.P,o.n,o.c,true))}catch(e){}render()}
+function save(){try{localStorage.setItem('depItems',JSON.stringify(items.map(i=>({t:i.type,P:i.P,n:i.name,c:i.col,d:i.ds||undefined}))))}catch(e){}}
+function restore(){try{(JSON.parse(localStorage.getItem('depItems')||'[]')).forEach(o=>addItem(o.t,o.P,o.n,o.c,true,o.d))}catch(e){}render()}
 
 /* ---------- alat gambar ---------- */
 function btn(id,v){const b=$(id);b.classList.toggle('on',v);b.querySelector('em').textContent=v?'ON':'OFF'}
@@ -1913,7 +1919,7 @@ function exportKml(items,nm0){
   items.forEach(it=>{k+=`<Style id="s${it.id}"><LineStyle><color>${kc(it.col,'ff')}</color><width>2.5</width></LineStyle><PolyStyle><color>${kc(it.col,'33')}</color></PolyStyle><IconStyle><color>${kc(it.type==='pin'?PINC:it.col,'ff')}</color><Icon><href>http://maps.google.com/mapfiles/kml/pushpin/wht-pushpin.png</href></Icon></IconStyle></Style>\n`});
   const ps=items.filter(i=>i.type==='poly'),pn=items.filter(i=>i.type==='pin'),pl=items.filter(i=>i.type==='line');
   if(ps.length){k+='<Folder><name>Polygon</name>\n';ps.forEach(it=>{const c=it.P.concat([it.P[0]]).map(p=>`${p[1]},${p[0]},0`).join(' ');
-    k+=`<Placemark><name>${xe(it.name)}</name><description>${xe(it.s?`${it.s.nb} bangunan pasti + ${it.s.nk} kemungkinan; luas ${it.s.ha.toFixed(1)} ha; ODP di dalam ${it.s.od} (port tersedia ${it.s.av})`:'')}</description><styleUrl>#s${it.id}</styleUrl><Polygon><outerBoundaryIs><LinearRing><coordinates>${c}</coordinates></LinearRing></outerBoundaryIs></Polygon></Placemark>\n`});k+='</Folder>\n'}
+    k+=`<Placemark><name>${xe(it.name)}</name><description>${xe((it.ds?it.ds+'\n':'')+(it.s?`${it.s.nb} bangunan pasti + ${it.s.nk} kemungkinan; luas ${it.s.ha.toFixed(1)} ha; ODP di dalam ${it.s.od} (port tersedia ${it.s.av})`:''))}</description><styleUrl>#s${it.id}</styleUrl><Polygon><outerBoundaryIs><LinearRing><coordinates>${c}</coordinates></LinearRing></outerBoundaryIs></Polygon></Placemark>\n`});k+='</Folder>\n'}
   if(pl.length){k+='<Folder><name>Garis</name>\n';pl.forEach(it=>{k+=`<Placemark><name>${xe(it.name)}</name><description>${xe('Panjang '+Math.round(lineLen(it.P))+' m')}</description><styleUrl>#s${it.id}</styleUrl><LineString><tessellate>1</tessellate><coordinates>${it.P.map(p=>`${p[1]},${p[0]},0`).join(' ')}</coordinates></LineString></Placemark>\n`});k+='</Folder>\n'}
   if(pn.length){k+='<Folder><name>Placemark</name>\n';pn.forEach(it=>{k+=`<Placemark><name>${xe(it.name)}</name><styleUrl>#s${it.id}</styleUrl><Point><coordinates>${it.P[0][1]},${it.P[0][0]},0</coordinates></Point></Placemark>\n`});k+='</Folder>\n'}
   if(sel.size){k+='<Folder><name>ODP dalam 500 m</name>\n';[...sel.values()].sort((a,b)=>a[0]<b[0]?-1:1).forEach(o=>{
@@ -1945,7 +1951,7 @@ $('dFile').onchange=async()=>{const f=$('dFile').files[0];$('dFile').value='';if
     st(np||nn||nl?`Impor ${f.name}: ${np} polygon, ${nl} garis, ${nn} placemark.`:`Tidak ada polygon/placemark di ${f.name}.`);setTimeout(()=>st(''),5000)}
   catch(err){st('Gagal membaca file. Pastikan formatnya .kml atau .kmz.')}};
 
-window.depPolyInfo=async P=>{const it={P};await stats(it);return polyHtml(it)};window.depAdd=(a,b,c)=>addItem(a,b,c,undefined,true);window.depRender=()=>{save();render()};window.depUnzip=unzipKml;window.depAsk=ask;window.depItemsN=()=>items.length;window.depClearItems=()=>{drawL.clearLayers();items.length=0;save();render()};window.depPins=()=>items.filter(i=>i.type==='pin').map(i=>i.l.getLatLng());window.depPinItems=()=>items.filter(i=>i.type==='pin').map(i=>({id:i.id,g:i.l.getLatLng(),n:i.name}));
+window.depPolyInfo=async P=>{const it={P};await stats(it);return polyHtml(it)};window.depAdd=(a,b,c,ds)=>addItem(a,b,c,undefined,true,ds);window.depHasPoly=P=>items.some(i=>i.type==='poly'&&i.P.length===P.length&&i.P.every((q,k)=>Math.abs(q[0]-P[k][0])<1e-6&&Math.abs(q[1]-P[k][1])<1e-6));window.depRender=()=>{save();render()};window.depUnzip=unzipKml;window.depAsk=ask;window.depItemsN=()=>items.length;window.depClearItems=()=>{drawL.clearLayers();items.length=0;save();render()};window.depPins=()=>items.filter(i=>i.type==='pin').map(i=>i.l.getLatLng());window.depPinItems=()=>items.filter(i=>i.type==='pin').map(i=>({id:i.id,g:i.l.getLatLng(),n:i.name}));
 restore();
 })();
 /* ===== KML: impor per file + LOP Drive (khusus mode DEP) ===== */
@@ -2065,8 +2071,8 @@ function polyCard(s){const ps=s.f.filter(f=>f.k==='poly');if(ps.length!==1)retur
   if(info===undefined&&window.depPolyInfo&&window.DEPON){PI.set(k,null);depPolyInfo(f.P).then(h=>{PI.set(k,h);renderImp()}).catch(()=>PI.delete(k))}
   return `${kv.length?`<div class="km">${kv.map(([a,b])=>`${esc(a)} <b>${esc(b)}</b>`).join(' · ')}</div>`:''}<div class="km">${info||'Menghitung isi polygon…'}</div>`}
 function renderImp(){if(window.isoKmlSync)setTimeout(isoKmlSync);const im=sets.filter(s=>s.kind==='imp');
-  const others=s=>im.filter(x=>x!==s);
-  $('kList').innerHTML=im.length?im.map(s=>`<li data-id="${s.id}" class="${s.on?'':'off'}"><div class="kh"><span class="lsw" style="background:${s.col}"></span><b>${esc(s.name)}</b>${s.ed?`<em class="ked">${s.ed} edit</em>`:''}</div>${s.f.length===1&&s.f[0].k==='poly'?'':`<div class="km">${sumTxt(s)}</div>`}${polyCard(s)}${cmp&&cmp.b===s?`<div class="kcm">${cmp.html}</div>`:''}<div class="kh" style="margin-top:4px;flex-wrap:wrap"><button data-k="tg">${s.on?'Sembunyikan':'Tampilkan'}</button><button data-k="zm">Lihat</button>${s.hist.length?'<button data-k="un">Urung</button>':''}<button data-k="sv">Simpan KML</button>${others(s).length?(cmp&&cmp.b===s?'<button data-k="cx">Tutup banding</button>':(others(s).length>1?`<select class="kcmp" aria-label="Bandingkan dengan">${others(s).map(o=>`<option value="${o.id}">${esc(o.name)}</option>`).join('')}</select>`:'')+'<button data-k="cm">Bandingkan</button>'):''}<button data-k="cp">Salin ke gambar</button><button data-k="rm">Hapus</button></div>${s.f.some(f=>f.k==='odp'&&f.P.length===1)?`<div class="kh kiso"><button data-k="iso">Jangkauan darat</button><button data-k="isox" hidden>Hapus jangkauan</button></div>`:''}</li>`).join(''):'<li style="border:0;padding:0;color:var(--muted)">Belum ada. Pakai tombol Impor KML/KMZ.</li>'}
+  const pOnly=s=>s.f.length>0&&s.f.every(f=>f.k==='poly'),others=s=>pOnly(s)?[]:im.filter(x=>x!==s&&!pOnly(x));
+  $('kList').innerHTML=im.length?im.map(s=>`<li data-id="${s.id}" class="${s.on?'':'off'}"><div class="kh"><span class="lsw" style="background:${s.col}"></span><b>${esc(s.name)}</b>${s.ed?`<em class="ked">${s.ed} edit</em>`:''}</div>${s.f.length===1&&s.f[0].k==='poly'?'':`<div class="km">${sumTxt(s)}</div>`}${polyCard(s)}${cmp&&cmp.b===s?`<div class="kcm">${cmp.html}</div>`:''}<div class="kh" style="margin-top:4px;flex-wrap:wrap"><button data-k="tg">${s.on?'Sembunyikan':'Tampilkan'}</button><button data-k="zm">Lihat</button>${s.hist.length?'<button data-k="un">Urung</button>':''}<button data-k="sv">Simpan KML</button>${others(s).length?(cmp&&cmp.b===s?'<button data-k="cx">Tutup banding</button>':(others(s).length>1?`<select class="kcmp" aria-label="Bandingkan dengan">${others(s).map(o=>`<option value="${o.id}">${esc(o.name)}</option>`).join('')}</select>`:'')+'<button data-k="cm">Bandingkan</button>'):''}<button data-k="rm">Hapus</button></div>${s.f.some(f=>f.k==='odp'&&f.P.length===1)?`<div class="kh kiso"><button data-k="iso">Jangkauan darat</button><button data-k="isox" hidden>Hapus jangkauan</button></div>`:''}</li>`).join(''):'<li style="border:0;padding:0;color:var(--muted)">Belum ada. Pakai tombol Impor KML/KMZ.</li>'}
 $('kList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const li=b.closest('li');const s=sets.find(x=>x.id==li.dataset.id);if(!s)return;
   const k=b.dataset.k;
   if(k==='iso'){if(!s.on){s.on=true;apply(s);renderImp()}isoBulk(s.id);return}
@@ -2087,9 +2093,9 @@ map.getContainer().addEventListener('click',e=>{const b=e.target.closest&&e.targ
 $('dFile').onchange=async()=>{const fl=$('dFile').files[0];$('dFile').value='';if(!fl)return;
   try{const buf=await fl.arrayBuffer();const txt=/\.kmz$/i.test(fl.name)||new Uint8Array(buf)[0]===0x50?await window.depUnzip(buf):new TextDecoder().decode(buf);
     const r=parseKml(txt),fn=fl.name.replace(/\.km[lz]$/i,'');
-    if(r.f.length>1&&r.f.every(f=>f.k==='poly')){const ns=r.f.map((f,i)=>addImpF(f.nm||fn+' '+(i+1),[f]));saveImp();renderImp();
+    if(r.f.length&&r.f.every(f=>f.k==='poly')){let n=0;r.f.forEach((f,i)=>{if(window.depHasPoly(f.P))return;window.depAdd('poly',f.P,f.nm||(r.f.length>1?fn+' '+(i+1):fn),f.ds);n++});window.depRender();
       const cp=covPad();map.fitBounds(L.latLngBounds(r.f.flatMap(f=>f.P)),{maxZoom:18,paddingTopLeft:[(cp.l||0)+10,10],paddingBottomRight:[10,(cp.b||0)+10]});
-      kMsg(`Impor ${fn}: ${ns.length} polygon, masing-masing jadi kartu sendiri.`);return}
+      kMsg(n?`Impor ${fn}: ${n} polygon masuk ke daftar Polygon, garis, dan placemark.`:`Polygon di ${fn} sudah ada di daftar.`);return}
     const s=addImpF(fn,r.f);saveImp();renderImp();if(!s.f.length){kMsg(`Tidak ada objek di ${fl.name}.`);return}zoomTo(s);kMsg(`Impor ${s.name}: ${sumTxt(s).replace(/<\/?b>/g,'')}.`)}
   catch(err){kMsg('Gagal membaca file. Pastikan formatnya .kml atau .kmz.')}};
 
@@ -2133,6 +2139,8 @@ function endCmp(){if(!cmp)return;cmp.a.on=cmp.wasOn;apply(cmp.a);cmpL.clearLayer
 try{(JSON.parse(localStorage.getItem('depKml')||'[]')).forEach(o=>{try{
   if(o.f)addImpF(o.n,o.f.map(x=>({id:fid++,k:x.k,P:x.P,nm:x.n||'',ds:x.d||'',c:x.c})),o.o,o.c,o.e);
   else if(o.t)addImpF(o.n,parseKml(o.t).f,o.o)}catch(e){}})}catch(e){}
+/* KML impor yang isinya hanya polygon dipindah ke daftar gambar (nama bisa diubah, placemark di dalamnya ikut, simpan KML per polygon) */
+{const mv=sets.filter(s=>s.kind==='imp'&&s.f.length&&s.f.every(f=>f.k==='poly'));if(mv.length&&window.depAdd){mv.forEach(s=>{s.f.forEach(f=>{if(!window.depHasPoly(f.P))window.depAdd('poly',f.P,f.nm||s.name,dsTxt(f.ds))});s.on=false;apply(s);unbuild(s);sets.splice(sets.indexOf(s),1)});window.depRender();saveImp()}}
 renderImp();
 $('dClr').onclick=async()=>{const n1=window.depItemsN(),im=sets.filter(s=>s.kind==='imp'),n2=im.length;
   if(!n1&&!n2){kMsg('Belum ada gambar atau KML impor untuk dihapus.');return}
