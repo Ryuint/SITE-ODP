@@ -753,7 +753,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 #dHint{margin-top:14px;padding-top:10px;border-top:1px dashed var(--line)}
 .dstl{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;color:#fff;font:600 10px Poppins,sans-serif;padding:1px 6px;border-radius:6px;border:1px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.35)}
 .chk label.kNo{display:none!important}
-#modeTag{font-size:11px;font-weight:500;color:var(--muted);white-space:nowrap}#modeTag.dep{color:var(--accent);font-weight:600}
+#ctrl header>div{min-width:0}#ctrl header{position:relative}#ctrl header>div{flex:1;min-width:0}#ctrl h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#ctrl .count{white-space:nowrap}#ctrl #toggle{position:absolute;right:16px;bottom:0}#modeTag{font-size:10.5px;font-weight:500;color:var(--muted);white-space:nowrap;margin-left:2px}#modeTag.dep{color:var(--accent);font-weight:600}
 .ver{font-size:11px;color:var(--muted)}
 #verBar{position:fixed;z-index:2000;left:50%;top:12px;transform:translateX(-50%);width:min(94vw,460px);box-sizing:border-box;display:flex;gap:10px;align-items:center;background:#0b6e8a;color:#fff;border-radius:12px;padding:10px 12px;box-shadow:0 6px 20px rgba(0,0,0,.35);font:12px/1.4 Poppins,sans-serif}
 #verBar div{flex:1;display:flex;flex-direction:column;gap:2px}#verBar b{font-size:13px}
@@ -2548,9 +2548,9 @@ try{if(localStorage.getItem('odpMin')==='1')setMin(true)}catch(e){}
 <script>
 /* versi peta: dibandingkan dengan version.json di server; bila beda, minta muat ulang */
 (function(){
-  const APPV='2026.12.20-2205';
+  const APPV='2026.12.20-2218';
   const fmt=v=>{const m=String(v).match(/^(\d{4})\.(\d{2})\.(\d{2})-(\d{2})(\d{2})$/);if(!m)return v;const B=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];return `${+m[3]} ${B[m[2]-1]} ${m[1]} ${m[4]}.${m[5]}`};
-  const el=document.getElementById('appVer');if(el)el.textContent=' · versi '+fmt(APPV);
+  const sh=v=>{const m=String(v).match(/^\d{4}\.(\d{2})\.(\d{2})-(\d{2})(\d{2})$/);return m?`${+m[2]}-${['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'][m[1]-1]} ${m[3]}.${m[4]}`:v};const el=document.getElementById('appVer');if(el){el.textContent=' · v'+sh(APPV);el.title='Versi '+fmt(APPV)}
   let shown=false;
   function bar(nv){if(shown)return;shown=true;const w=document.createElement('div');w.id='verBar';
     w.innerHTML=`<div><b>Ada pembaruan peta</b><span>Versi ${fmt(nv)} sudah tersedia. Muat ulang dulu sebelum dipakai supaya data dan fitur terbaru tampil.</span></div><button type="button">Muat ulang</button>`;
