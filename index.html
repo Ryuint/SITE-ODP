@@ -758,6 +758,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 #verBar{position:fixed;z-index:2000;left:50%;top:12px;transform:translateX(-50%);width:min(94vw,460px);box-sizing:border-box;display:flex;gap:10px;align-items:center;background:#0b6e8a;color:#fff;border-radius:12px;padding:10px 12px;box-shadow:0 6px 20px rgba(0,0,0,.35);font:12px/1.4 Poppins,sans-serif}
 #verBar div{flex:1;display:flex;flex-direction:column;gap:2px}#verBar b{font-size:13px}
 #verBar button{flex:none;border:0;border-radius:9px;background:#fff;color:#0b6e8a;font:600 12px Poppins,sans-serif;padding:8px 12px;cursor:pointer}
+#lLists .lsel select{width:100%;box-sizing:border-box}#lLists .lsel .btn[disabled]{opacity:.45;cursor:default}
 .dlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
 .dlist li{border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:12px}
 .dlist .dh{display:flex;gap:6px;align-items:center}
@@ -2186,13 +2187,20 @@ async function loadLop(force){if(busy)return;busy=true;$('lRek').textContent='Me
   busy=false}
 function rekap(U,V,fail){const sv=[...U.keys()].filter(b=>V.has(b)).length,bv=U.size-sv;
   $('lRek').innerHTML=`Usul: <b>${U.size}</b><div class="sub">├ sudah verif: <b>${sv}</b></div><div class="sub">└ belum verif: <b>${bv}</b></div>Verif: <b>${V.size}</b>${fail?`<div style="color:#d6453f">${fail} file gagal dibaca</div>`:''}`;
-  const li=kind=>sets.filter(s=>s.kind===kind).sort((a,b)=>a.name<b.name?-1:1).map(s=>`<li data-id="${s.id}"><i class="lsw" style="background:${kind==='usul'?'#4fc3f7':'#27ae60'}"></i><span title="${esc(s.name)}">${esc(s.name)}</span><button data-z>Lihat</button><button data-e>Edit</button></li>`).join('');
-  $('lLists').innerHTML=(bv?`<details open><summary>Usul belum verif (${bv})</summary><ul>${li('usul')}</ul></details>`:'')+(V.size?`<details><summary>Verif (${V.size})</summary><ul>${li('verif')}</ul></details>`:'')+(!U.size&&!V.size?'<p class="hint">Kedua folder masih kosong.</p>':'')}
-$('lLists').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const s=sets.find(x=>x.id==b.closest('li').dataset.id);if(!s)return;
+  /* satu dropdown untuk semua LOP, dikelompokkan per status; tanpa kartu per LOP */
+  const prev=$('lSel')?$('lSel').value:'';
+  const grp=(kind,lab)=>{const a=sets.filter(s=>s.kind===kind).sort((x,y)=>x.name.localeCompare(y.name,'id'));return a.length?`<optgroup label="${lab} (${a.length})">${a.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('')}</optgroup>`:''};
+  const n=sets.filter(s=>s.kind==='usul'||s.kind==='verif').length;
+  $('lLists').innerHTML=n?`<div class="lsel"><select id="lSel" aria-label="Pilih LOP"><option value="">Pilih LOP… (${n})</option>${grp('usul','Usul belum verif')}${grp('verif','Verif')}</select>
+    <div class="row" style="margin-top:6px"><button class="btn ghost" type="button" data-z disabled style="flex:1">Lihat</button><button class="btn ghost" type="button" data-e disabled style="flex:1">Edit</button></div></div>`:'<p class="hint">Kedua folder masih kosong.</p>';
+  if(prev&&$('lSel')&&[...$('lSel').options].some(o=>o.value===prev)){$('lSel').value=prev;$('lLists').querySelectorAll('[data-z],[data-e]').forEach(b=>b.disabled=false)}}
+function lopGo(s){s.on=true;if(s.kind==='usul'&&!lUs){lUs=true;$('lUsul').checked=true}if(s.kind==='verif'&&!lVe){lVe=true;$('lVer').checked=true}applyAll();
+  if(innerWidth<=620&&!$('ctrl').classList.contains('min'))setMin(true);setTimeout(()=>zoomTo(s),50)}
+$('lLists').addEventListener('change',e=>{if(e.target.id!=='lSel')return;const s=sets.find(x=>x.id==e.target.value);$('lLists').querySelectorAll('[data-z],[data-e]').forEach(b=>b.disabled=!s);if(s)lopGo(s)});
+$('lLists').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!$('lSel'))return;const s=sets.find(x=>x.id==$('lSel').value);if(!s)return;
   if(b.hasAttribute('data-e')){const c=addImpF(s.name,s.f.map(f=>({id:fid++,k:f.k,P:f.P.map(p=>p.slice()),nm:f.nm,ds:f.ds,c:f.c})));s.on=false;apply(s);saveImp();renderImp();zoomTo(c);
     kMsg(`${s.name} disalin ke "KML yang diimpor" dan bisa diedit. Layer LOP aslinya disembunyikan.`);return}
-  s.on=true;if(s.kind==='usul'&&!lUs){lUs=true;$('lUsul').checked=true}if(s.kind==='verif'&&!lVe){lVe=true;$('lVer').checked=true}applyAll();
-  if(innerWidth<=620&&!$('ctrl').classList.contains('min'))setMin(true);setTimeout(()=>zoomTo(s),50)});
+  lopGo(s)});
 $('lUsul').onchange=()=>{lUs=$('lUsul').checked;applyAll()};$('lVer').onchange=()=>{lVe=$('lVer').checked;applyAll()};
 $('lRef').onclick=()=>loadLop(true);
 function vis(){const d=!!window.DEPON;document.querySelectorAll('.kTg').forEach(l=>l.classList.toggle('depHide',!d));
@@ -2548,7 +2556,7 @@ try{if(localStorage.getItem('odpMin')==='1')setMin(true)}catch(e){}
 <script>
 /* versi peta: dibandingkan dengan version.json di server; bila beda, minta muat ulang */
 (function(){
-  const APPV='2026.12.24-0850';
+  const APPV='2026.12.24-0856';
   const fmt=v=>{const m=String(v).match(/^(\d{4})\.(\d{2})\.(\d{2})-(\d{2})(\d{2})$/);if(!m)return v;const B=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];return `${+m[3]} ${B[m[2]-1]} ${m[1]} ${m[4]}.${m[5]}`};
   const sh=v=>{const m=String(v).match(/^\d{4}\.(\d{2})\.(\d{2})-(\d{2})(\d{2})$/);return m?`${+m[2]}-${['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'][m[1]-1]} ${m[3]}.${m[4]}`:v};const el=document.getElementById('appVer');if(el){el.textContent=' · v'+sh(APPV);el.title='Versi '+fmt(APPV)}
   let shown=false;
