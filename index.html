@@ -1065,7 +1065,7 @@ button.ghost{border:1.5px solid var(--line);background:transparent}
       <label class="lbl">Tampilkan</label>
       <div class="chk">
         <label><input type="checkbox" id="cOdp" checked> ODP</label>
-        <label><input type="checkbox" id="cNam"> Label ODP</label>
+        <label><input type="checkbox" id="cNam" checked> Label ODP</label>
         <label><input type="checkbox" id="cAir" checked> Garis udara</label>
         <label><input type="checkbox" id="cRoad" checked> Garis darat</label>
         <label class="kTg depHide"><input type="checkbox" data-k="poly" checked> Polygon KML</label>
@@ -2332,7 +2332,7 @@ try{if(localStorage.getItem('odpMin')==='1')setMin(true)}catch(e){}
   const ZM={BLACK:15,GREEN:16,YELLOW:17},zOf=o=>ZM[o[6]]||18,MAXN=600;
   map.createPane('odpLbl').style.zIndex=639;map.getPane('odpLbl').style.pointerEvents='none';
   const grp=L.layerGroup().addTo(map),cache=new Map(),cb=$('cNam');
-  try{cb.checked=localStorage.getItem('odpNam')==='1'}catch(e){}
+  cb.checked=true;
   const mk=o=>{let m=cache.get(o);if(!m){m=L.marker([o[1],o[2]],{pane:'odpLbl',interactive:false,keyboard:false,
     icon:L.divIcon({className:'',html:'<span class="olbl">'+esc(o[0])+'<br><i>sisa '+(o[3]??'-')+'/'+(o[5]??'-')+'</i></span>',iconSize:[0,0],iconAnchor:[-9,0]})});cache.set(o,m)}return m};
   function draw(){grp.clearLayers();const z=map.getZoom();if(!cb.checked||z<15||!$('cOdp').checked||!window.odpList)return;
@@ -2548,7 +2548,7 @@ try{if(localStorage.getItem('odpMin')==='1')setMin(true)}catch(e){}
 <script>
 /* versi peta: dibandingkan dengan version.json di server; bila beda, minta muat ulang */
 (function(){
-  const APPV='2026.12.20-2228';
+  const APPV='2026.12.24-0850';
   const fmt=v=>{const m=String(v).match(/^(\d{4})\.(\d{2})\.(\d{2})-(\d{2})(\d{2})$/);if(!m)return v;const B=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];return `${+m[3]} ${B[m[2]-1]} ${m[1]} ${m[4]}.${m[5]}`};
   const sh=v=>{const m=String(v).match(/^\d{4}\.(\d{2})\.(\d{2})-(\d{2})(\d{2})$/);return m?`${+m[2]}-${['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'][m[1]-1]} ${m[3]}.${m[4]}`:v};const el=document.getElementById('appVer');if(el){el.textContent=' · v'+sh(APPV);el.title='Versi '+fmt(APPV)}
   let shown=false;
