@@ -1744,7 +1744,7 @@ const files={},loading={};
 const B={x:[],y:[],t:[],h:new Map()};let VER='';             /* titik bangunan (1e-5 derajat) + hash 0.01 derajat */
 const cellCnt=new Map(),cellK=new Map();                       /* jumlah bangunan per kotak 250 m */
 const covered=new Set();                       /* kotak yang punya ODP <=250 m */
-const items=[];let seq=1;const drawL=L.layerGroup();
+const items=[];let seq=1;const drawL=L.layerGroup();window.depItems=items;
 let pv=[],pLine=null,pDots=null,pinStack=[];
 
 /* ---------- data bangunan ---------- */
@@ -1837,7 +1837,7 @@ function lineHtml(it){const P=it.P,bb=bbOf(P),pb=[bb[0]-.002,bb[1]-.002,bb[2]+.0
   const L1=lineLen(P);return `Panjang <b>${L1>=1000?(L1/1000).toLocaleString('id-ID',{maximumFractionDigits:2})+' km':Math.round(L1)+' m'}</b> · ${P.length} titik<br>ODP ≤100 m dari garis: <b>${n.length}</b> (port tersedia ${n.reduce((a,o)=>a+(+o[3]||0),0)})`}
 function openItem(it){const at=it.type==='pin'?it.l.getLatLng():it.l.getBounds().getCenter();
   L.popup({offset:[0,it.type==='pin'?-28:0]}).setLatLng(at).setContent(`<div class="pop"><button class="xclose" data-act="close">Tutup</button><h3>${esc(it.name)}</h3><div class="dinfo">${itHtml(it)}</div><div class="acts">${it.type==='pin'&&window.isoBtn?isoBtn(it.l.getLatLng().lat,it.l.getLatLng().lng,it.name,'pin','pin:'+it.id):''}<button data-act="ddel" data-id="${it.id}">Hapus ${it.type==='poly'?'polygon':it.type==='line'?'garis':'placemark'}</button></div></div>`).openOn(map)}
-function render(){if(window.pinRefresh)setTimeout(pinRefresh);if(window.isoPinSync)setTimeout(isoPinSync);const L2=$('dList');{const fp=items.find(i=>i.type==='poly');$('dName').placeholder=fp?fp.name:'Deployment_'+new Date().toISOString().slice(0,10).replace(/-/g,'')}const ps=items.filter(i=>i.type==='poly');
+function render(){if(window._dN!==items.length){window._dN=items.length;setTimeout(()=>{try{window.renderImp&&window.renderImp()}catch(e){}})}if(window.pinRefresh)setTimeout(pinRefresh);if(window.isoPinSync)setTimeout(isoPinSync);const L2=$('dList');{const fp=items.find(i=>i.type==='poly');$('dName').placeholder=fp?fp.name:'Deployment_'+new Date().toISOString().slice(0,10).replace(/-/g,'')}const ps=items.filter(i=>i.type==='poly');
   const tb=ps.reduce((a,i)=>a+(i.s?i.s.nb:0),0);
   const nl=items.filter(i=>i.type==='line').length;$('dSum').textContent=items.length?`${ps.length} polygon · ${items.length-ps.length-nl} placemark${nl?' · '+nl+' garis':''} · total ${tb.toLocaleString('id-ID')} bangunan pasti di dalam polygon`:'Belum ada polygon atau placemark. Nyalakan tombol Polygon atau Placemark di bagian atas peta.';
   let pn=0;items.forEach(it=>{if(it.type==='pin'){it.no=++pn;if(/^(Placemark|NEW ODP) \d+$/.test(it.name))it.name='NEW ODP '+it.no;it.l.setIcon(pinIcon(it.no))}});
@@ -2086,9 +2086,9 @@ function polyCard(s){const ps=s.f.filter(f=>f.k==='poly');if(ps.length!==1)retur
   const k='pi:'+s.id+':'+f.id+':'+f.P.length;let info=PI.get(k);
   if(info===undefined&&window.depPolyInfo&&window.DEPON){PI.set(k,null);depPolyInfo(f.P).then(h=>{PI.set(k,h);renderImp()}).catch(()=>PI.delete(k))}
   return `${kv.length?`<div class="km">${kv.map(([a,b])=>`${esc(a)} <b>${esc(b)}</b>`).join(' · ')}</div>`:''}<div class="km">${info||'Menghitung isi polygon…'}</div>`}
-function renderImp(){syncTg();if(window.isoKmlSync)setTimeout(isoKmlSync);const im=sets.filter(s=>s.kind==='imp');
+window.renderImp=()=>renderImp();function renderImp(){syncTg();if(window.isoKmlSync)setTimeout(isoKmlSync);const im=sets.filter(s=>s.kind==='imp');
   const pOnly=s=>s.f.length>0&&s.f.every(f=>f.k==='poly'),others=s=>pOnly(s)?[]:im.filter(x=>x!==s&&!pOnly(x));
-  $('kList').innerHTML=im.length?im.map(s=>`<li data-id="${s.id}" class="${s.on?'':'off'}"><div class="kh"><span class="lsw" style="background:${s.col}"></span><b>${esc(s.name)}</b>${s.ed?`<em class="ked">${s.ed} edit</em>`:''}</div>${s.f.length===1&&s.f[0].k==='poly'?'':`<div class="km">${sumTxt(s)}</div>`}${polyCard(s)}${cmp&&cmp.b===s?`<div class="kcm">${cmp.html}</div>`:''}<div class="kh" style="margin-top:4px;flex-wrap:wrap"><button data-k="tg">${s.on?'Sembunyikan':'Tampilkan'}</button><button data-k="zm">Lihat</button>${s.hist.length?'<button data-k="un">Urung</button>':''}<button data-k="sv">Simpan KML</button>${others(s).length?(cmp&&cmp.b===s?'<button data-k="cx">Tutup banding</button>':(others(s).length>1?`<select class="kcmp" aria-label="Bandingkan dengan">${others(s).map(o=>`<option value="${o.id}">${esc(o.name)}</option>`).join('')}</select>`:'')+'<button data-k="cm">Bandingkan</button>'):''}<button data-k="rm">Hapus</button></div>${s.f.some(f=>f.k==='odp'&&f.P.length===1)?`<div class="kh kiso"><button data-k="iso">Jangkauan darat</button><button data-k="isox" hidden>Hapus jangkauan</button></div>`:''}</li>`).join(''):'<li style="border:0;padding:0;color:var(--muted)">Belum ada. Pakai tombol Impor KML/KMZ.</li>'}
+  $('kList').innerHTML=im.length?im.map(s=>`<li data-id="${s.id}" class="${s.on?'':'off'}"><div class="kh"><span class="lsw" style="background:${s.col}"></span><b>${esc(s.name)}</b>${s.ed?`<em class="ked">${s.ed} edit</em>`:''}</div>${s.f.length===1&&s.f[0].k==='poly'?'':`<div class="km">${sumTxt(s)}</div>`}${polyCard(s)}${cmp&&cmp.b===s?`<div class="kcm">${cmp.html}</div>`:''}<div class="kh" style="margin-top:4px;flex-wrap:wrap"><button data-k="tg">${s.on?'Sembunyikan':'Tampilkan'}</button><button data-k="zm">Lihat</button>${s.hist.length?'<button data-k="un">Urung</button>':''}<button data-k="sv">Simpan KML</button>${(window.depItems||[]).length?`<button data-k="svm">Simpan + placemark (${window.depItems.length})</button>`:''}${others(s).length?(cmp&&cmp.b===s?'<button data-k="cx">Tutup banding</button>':(others(s).length>1?`<select class="kcmp" aria-label="Bandingkan dengan">${others(s).map(o=>`<option value="${o.id}">${esc(o.name)}</option>`).join('')}</select>`:'')+'<button data-k="cm">Bandingkan</button>'):''}<button data-k="rm">Hapus</button></div>${s.f.some(f=>f.k==='odp'&&f.P.length===1)?`<div class="kh kiso"><button data-k="iso">Jangkauan darat</button><button data-k="isox" hidden>Hapus jangkauan</button></div>`:''}</li>`).join(''):'<li style="border:0;padding:0;color:var(--muted)">Belum ada. Pakai tombol Impor KML/KMZ.</li>'}
 $('kList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const li=b.closest('li');const s=sets.find(x=>x.id==li.dataset.id);if(!s)return;
   const k=b.dataset.k;
   if(k==='iso'){if(!s.on){s.on=true;apply(s);renderImp()}isoBulk(s.id);return}
@@ -2098,6 +2098,7 @@ $('kList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
   if(k==='rm'){if(cmp&&(cmp.a===s||cmp.b===s))endCmp();s.on=false;apply(s);unbuild(s);sets.splice(sets.indexOf(s),1)}
   if(k==='un'){const op=s.hist.pop();if(op){if(op.op==='k'){const f=s.f.find(x=>x.id===op.id);if(f){f.k=op.old;f.nm=op.oldNm}}else if(op.op==='del')s.f.splice(op.i,0,op.f);s.ed=Math.max(0,(s.ed||1)-1);build(s);apply(s)}}
   if(k==='sv')exportSet(s);
+  if(k==='svm')exportSet(s,true);
   if(k==='cm'){const sel=li.querySelector('.kcmp');const a=sel?sets.find(x=>x.id==sel.value):sets.find(x=>x.kind==='imp'&&x!==s);if(a)doCmp(a,s)}
   if(k==='cx')endCmp();
   if(k==='cp'){let n=0;s.f.forEach(f=>{if(f.k==='poly'){window.depAdd('poly',f.P,f.nm||undefined);n++}else if(f.k==='odp'){window.depAdd('pin',[f.P[0]],f.nm||undefined);n++}});window.depRender();kMsg(`${n} polygon/ODP disalin ke daftar gambar (bisa diedit dan ikut Simpan KML).`)}
@@ -2118,7 +2119,7 @@ $('dFile').onchange=async()=>{const fl=$('dFile').files[0];$('dFile').value='';i
 /* ---------- simpan KML hasil edit ---------- */
 const xe=s=>String(s==null?'':s).replace(/[<>&'"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;',"'":'&apos;','"':'&quot;'}[c]));
 const kc=(h,a)=>{h=(h||'#2962ff').replace('#','');return a+h.slice(4,6)+h.slice(2,4)+h.slice(0,2)};
-function exportSet(s){
+function exportSet(s,mix){
   const IC={te:['ffffffff','shapes/flag.png'],tn:['ff0000ff','shapes/flag.png'],odp:['ffffffff','paddle/wht-stars.png'],cat:['ff0000ff','shapes/triangle.png'],cl:['ff006dff','shapes/forbidden.png'],slek:['ff7b8900','shapes/target.png'],hh:['ffd4b800','shapes/placemark_circle.png'],lain:['ff9e9e9e','shapes/placemark_circle.png']};
   const FOL=[['odp','ODP'],['cat','CATUAN'],['te','TIANG/TE'],['tn','TIANG/TN'],['cl','CL'],['slek','SLEK'],['hh','CALANG'],['kab','KABEL'],['poly','POLYGON'],['lain','LAIN']];
   let k=`<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>${xe(s.name)}</name>\n`;
@@ -2133,10 +2134,16 @@ function exportSet(s){
   FOL.forEach(([c,nm])=>{const a=s.f.filter(f=>f.k===c);if(!a.length)return;const body=a.map(f=>(c==='te'||c==='tn')&&/^TE|^TN/i.test(f.nm||'')?pm(Object.assign({},f,{nm:(f.nm||'').replace(/^T[EN]/i,c.toUpperCase())})):pm(f)).join('');
     if(nm.startsWith('TIANG/'))tiang+=`<Folder><name>${nm.slice(6)}</name>\n${body}</Folder>\n`;else k+=`<Folder><name>${nm}</name>\n${body}</Folder>\n`});
   if(tiang)k+=`<Folder><name>TIANG</name>\n${tiang}</Folder>\n`;
+  let mx='';const DI=window.depItems||[];if(mix){const pn=DI.filter(i=>i.type==='pin'),pl=DI.filter(i=>i.type==='line'),ps=DI.filter(i=>i.type==='poly');
+    DI.forEach(it=>{k+=`<Style id="g${it.id}"><LineStyle><color>${kc(it.col,'ff')}</color><width>2.5</width></LineStyle><PolyStyle><color>${kc(it.col,'33')}</color></PolyStyle><IconStyle><color>${kc(it.type==='pin'?'#111418':it.col,'ff')}</color><Icon><href>http://maps.google.com/mapfiles/kml/pushpin/wht-pushpin.png</href></Icon></IconStyle></Style>\n`});
+    if(pn.length)k+='<Folder><name>Placemark</name>\n'+pn.map(it=>`<Placemark><name>${xe(it.name)}</name>${it.ds?`<description>${xe(it.ds)}</description>`:''}<styleUrl>#g${it.id}</styleUrl><Point><coordinates>${it.P[0][1]},${it.P[0][0]},0</coordinates></Point></Placemark>\n`).join('')+'</Folder>\n';
+    if(pl.length)k+='<Folder><name>Garis</name>\n'+pl.map(it=>`<Placemark><name>${xe(it.name)}</name><styleUrl>#g${it.id}</styleUrl><LineString><tessellate>1</tessellate><coordinates>${it.P.map(p=>`${p[1]},${p[0]},0`).join(' ')}</coordinates></LineString></Placemark>\n`).join('')+'</Folder>\n';
+    if(ps.length)k+='<Folder><name>Polygon</name>\n'+ps.map(it=>`<Placemark><name>${xe(it.name)}</name><styleUrl>#g${it.id}</styleUrl><Polygon><outerBoundaryIs><LinearRing><coordinates>${it.P.concat([it.P[0]]).map(p=>`${p[1]},${p[0]},0`).join(' ')}</coordinates></LinearRing></outerBoundaryIs></Polygon></Placemark>\n`).join('')+'</Folder>\n';
+    mx=[pn.length&&pn.length+' placemark',pl.length&&pl.length+' garis',ps.length&&ps.length+' polygon'].filter(Boolean).join(', ')}
   k+='</Document></kml>';
   const fn=(s.name.replace(/[^\p{L}\p{N} ._()-]+/gu,'_').trim()||'KML')+'.kml';
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([k],{type:'application/vnd.google-earth.kml+xml'}));a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);
-  kMsg(`KML tersimpan: ${fn}`)}
+  kMsg(`KML tersimpan: ${fn}`+(mx?` (digabung dengan ${mx})`:''))}
 
 /* ---------- bandingkan dua file ---------- */
 let cmp=null;
@@ -2557,7 +2564,7 @@ try{if(localStorage.getItem('odpMin')==='1')setMin(true)}catch(e){}
 <script>
 /* versi peta: dibandingkan dengan version.json di server; bila beda, minta muat ulang */
 (function(){
-  const APPV='2026.12.24-1045';
+  const APPV='2026.12.25-1142';
   const fmt=v=>{const m=String(v).match(/^(\d{4})\.(\d{2})\.(\d{2})-(\d{2})(\d{2})$/);if(!m)return v;const B=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];return `${+m[3]} ${B[m[2]-1]} ${m[1]} ${m[4]}.${m[5]}`};
   const sh=v=>{const m=String(v).match(/^\d{4}\.(\d{2})\.(\d{2})-(\d{2})(\d{2})$/);return m?`${+m[2]}-${['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'][m[1]-1]} ${m[3]}.${m[4]}`:v};const el=document.getElementById('appVer');if(el){el.textContent=' · v'+sh(APPV);el.title='Versi '+fmt(APPV)}
   let shown=false;
