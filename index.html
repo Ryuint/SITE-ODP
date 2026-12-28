@@ -1508,7 +1508,9 @@ function resolveQuery(v){
   if(!le.length)le=Object.keys(LP).filter(n=>LP[n].some(x=>x[0].toLowerCase().includes(q)||(qk.length>=4&&nk(x[0]).includes(qk))));
   const od=le.map(n=>ODP.find(o=>o[0]===n)).filter(Boolean);
   if(od.length){const o=od[0];return{pt:[o[1],o[2]],label:o[0],n:1,lop:od.length}}}
-  return{err:'Tidak ketemu. Tulis koordinat "lat, lon" atau nama ODP/site.'};
+  {const pm=v.toUpperCase().match(/^(.*\/)(\d+)$/);if(pm){const n0=+pm[2];const c=ODP.map(o=>o[0]).filter(n=>n.toUpperCase().startsWith(pm[1])).map(n=>[n,Math.abs((+(n.split('/').pop())||0)-n0)]).sort((x,y)=>x[1]-y[1]).slice(0,3).map(x=>x[0]);
+  if(c.length)return{err:v.toUpperCase()+' tidak ada di data ODP. Yang terdekat: '+c.join(', ')+'.'}}}
+  return{err:'Tidak ketemu: '+v+'. Tulis koordinat "lat, lon" atau nama ODP/site.'};
 }
 
 let extra=[],ordered=[],tgMs=[],roadLegs=null;
@@ -1691,7 +1693,7 @@ function commit(w){
   if(!v){if(w==='a'){stopGps();startMode='none';start=null;refresh(false)}else{target=null;refresh(false)}return}
   if(w==='a'&&startMode==='gps'&&v===GPSLBL)return;
   const r=resolveQuery(v);
-  if(r.err){say(r.err,true);return}
+  if(r.err){say(r.err,true);return r.err}
   if(r.lop){if(lopSel.length){lopSel=[];renderLop(true)}const fl=v.toLowerCase();if(ODP.some(o=>lopOK(o[0],fl,''))){$('fLop').value=v;rebuild();say(r.lop+' ODP cocok dengan LOP ini. Filter nama proyek diaktifkan, hapus isiannya untuk menampilkan semua.')}}
   else if(r.n>1)say(r.n+' hasil cocok, memakai yang pertama. Tulis nama lebih lengkap untuk memilih yang lain.');
   if(w==='a')setStart(r.pt,r.label,'manual',true);else setTarget(r.pt,r.label,true);
@@ -1701,7 +1703,7 @@ function commit(w){
   el.addEventListener('change',()=>commit(w));
   el.addEventListener('focus',()=>{if(w==='a'&&startMode==='gps')el.select()});
 });
-$('go').onclick=()=>{commit('a');commit('b');$('extra').querySelectorAll('input').forEach(i=>i.dispatchEvent(new Event('change')))};
+$('go').onclick=()=>{const e=[commit('a'),commit('b')];$('extra').querySelectorAll('input').forEach(i=>i.dispatchEvent(new Event('change')));const er=e.find(Boolean);if(er)say(er,true)};
 $('swap').onclick=()=>{
   const A={pt:start,label:$('qa').value},B={pt:target,label:$('qb').value};
   stopGps();
@@ -2567,7 +2569,7 @@ try{if(localStorage.getItem('odpMin')==='1')setMin(true)}catch(e){}
 <script>
 /* versi peta: dibandingkan dengan version.json di server; bila beda, minta muat ulang */
 (function(){
-  const APPV='2026.12.28-1329';
+  const APPV='2026.12.28-2227';
   const fmt=v=>{const m=String(v).match(/^(\d{4})\.(\d{2})\.(\d{2})-(\d{2})(\d{2})$/);if(!m)return v;const B=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];return `${+m[3]} ${B[m[2]-1]} ${m[1]} ${m[4]}.${m[5]}`};
   const sh=v=>{const m=String(v).match(/^\d{4}\.(\d{2})\.(\d{2})-(\d{2})(\d{2})$/);return m?`${+m[2]}-${['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'][m[1]-1]} ${m[3]}.${m[4]}`:v};const el=document.getElementById('appVer');if(el){el.textContent=' · v'+sh(APPV);el.title='Versi '+fmt(APPV)}
   let shown=false;
