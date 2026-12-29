@@ -957,7 +957,7 @@ button.ghost{border:1.5px solid var(--line);background:transparent}
 .pop a.dsiph{display:block;flex:none;padding:0;margin:0;border:0;background:none;border-radius:8px}
 .pop button.dsil{margin-top:4px;padding:3px 10px;border-radius:7px;border:1px solid #0b6e8a;background:#fff;color:#0b6e8a;font:500 11px var(--sans);cursor:pointer}
 .dsiu{position:absolute;transform:translate(-50%,-50%);display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 3px;border-radius:5px;background:#0aa5b8;color:#fff;border:1.5px solid #fff;font:600 10px Poppins,sans-serif;box-shadow:0 1px 4px rgba(0,0,0,.4);cursor:pointer}
-</style>
+.acts .rtx[hidden]{display:none!important}</style>
 <style>.leaflet-cluster-anim .leaflet-marker-icon, .leaflet-cluster-anim .leaflet-marker-shadow {
 	-webkit-transition: -webkit-transform 0.3s ease-out, opacity 0.3s ease-in;
 	-moz-transition: -moz-transform 0.3s ease-out, opacity 0.3s ease-in;
@@ -1718,7 +1718,7 @@ map.on('click',e=>{
   if(window.depClick&&depClick(e))return;
   const la=e.latlng.lat.toFixed(6),lo=e.latlng.lng.toFixed(6),ll=la+', '+lo;
   const da=`data-lat="${la}" data-lon="${lo}" data-name="${ll}"`;
-  L.popup({offset:[0,0]}).setLatLng(e.latlng).setContent(`<div class="pop"><button class="xclose" data-act="close">Tutup</button><h3>Titik di peta</h3><div class="cc">${ll}</div>${window.depInfo?depInfo(e.latlng):''}<div class="acts"><button data-act="from" ${da}>Titik awal</button><button data-act="go" ${da}>Jadikan tujuan</button><button class="full" data-act="add" ${da}>Tambah tujuan</button><button class="g" data-act="copy" data-v="${ll}">Salin koordinat</button><button class="g" data-act="copy" data-v="https://www.google.com/maps?q=${String(ll).replace(/\s/g,'')}">Salin link Gmaps</button></div></div>`).openOn(map);
+  L.popup({offset:[0,0]}).setLatLng(e.latlng).setContent(`<div class="pop"><button class="xclose" data-act="close">Tutup</button><h3>Titik di peta</h3><div class="cc">${ll}</div>${window.depInfo?depInfo(e.latlng):''}<div class="acts">${window.DEPON?'<button class="g full" type="button" onclick="event.stopPropagation();this.nextElementSibling.hidden=false;this.remove()">Tampilkan opsi rute</button><span class="rtx" hidden style="display:contents">':''}<button data-act="from" ${da}>Titik awal</button><button data-act="go" ${da}>Jadikan tujuan</button><button class="full" data-act="add" ${da}>Tambah tujuan</button>${window.DEPON?'</span>':''}<button class="g" data-act="copy" data-v="${ll}">Salin koordinat</button><button class="g" data-act="copy" data-v="https://www.google.com/maps?q=${String(ll).replace(/\s/g,'')}">Salin link Gmaps</button></div></div>`).openOn(map);
 });
 function fallbackCopy(s,ok){const ta=document.createElement('textarea');ta.value=s;ta.style.cssText='position:fixed;opacity:0;top:0;left:0';document.body.appendChild(ta);ta.select();let done=false;try{done=document.execCommand('copy')}catch(e){}ta.remove();if(done)ok()}
 function copyText(s,btn){
@@ -2569,7 +2569,7 @@ try{if(localStorage.getItem('odpMin')==='1')setMin(true)}catch(e){}
 <script>
 /* versi peta: dibandingkan dengan version.json di server; bila beda, minta muat ulang */
 (function(){
-  const APPV='2026.12.28-2227';
+  const APPV='2026.12.29-1230';
   const fmt=v=>{const m=String(v).match(/^(\d{4})\.(\d{2})\.(\d{2})-(\d{2})(\d{2})$/);if(!m)return v;const B=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];return `${+m[3]} ${B[m[2]-1]} ${m[1]} ${m[4]}.${m[5]}`};
   const sh=v=>{const m=String(v).match(/^\d{4}\.(\d{2})\.(\d{2})-(\d{2})(\d{2})$/);return m?`${+m[2]}-${['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'][m[1]-1]} ${m[3]}.${m[4]}`:v};const el=document.getElementById('appVer');if(el){el.textContent=' · v'+sh(APPV);el.title='Versi '+fmt(APPV)}
   let shown=false;
