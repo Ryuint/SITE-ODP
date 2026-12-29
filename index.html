@@ -1213,7 +1213,7 @@ function popup(o){
   const rows=o.rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')+(beta&&!o.det?'<tr><td>Program</td><td><b style="color:#d4002a">ODP BETA</b></td></tr>':'');
   const da=`data-lat="${o.lat}" data-lon="${o.lon}" data-name="${esc(o.name)}"`;
   return `<div class="pop"><button class="xclose" data-act="close">Tutup</button><h3>${esc(o.name)}</h3><table>${rows}${o.det?'':`<tr><td>Koordinat</td><td style="font-family:monospace">${ll}</td></tr>`}</table>${beta&&!o.det?`<div class="kvw"><img class="kvimg" data-act="kv" src="${KV}" alt="KV Program ODP BETA"><small>Ketuk gambar untuk memperbesar</small></div>`:''}
-  <div class="acts">${o.det?`<button class="g full" data-act="detail" ${da}>Detail ODP</button>`:''}<button data-act="from" ${da}>Titik awal</button><button data-act="go" ${da}>Jadikan tujuan</button><button${window.isoBtn?'':' class="full"'} data-act="add" ${da}>Tambah tujuan</button>${(window.isoBtn?isoBtn(o.lat,o.lon,o.name,'odp').replace('g full iso','g iso'):'')}<button class="g" data-act="copy" data-v="${ll}">Salin koordinat</button><button class="g" data-act="copy" data-v="https://www.google.com/maps?q=${String(ll).replace(/\s/g,'')}">Salin link Gmaps</button></div></div>`;
+  <div class="acts">${o.det?`<button class="g full" data-act="detail" ${da}>Detail ODP</button>`:''}${window.DEPON?`<button class="g full" type="button" onclick="event.stopPropagation();this.nextElementSibling.hidden=false;this.remove()">Tampilkan opsi rute</button><span class="rtx" hidden style="display:contents"><button data-act="from" ${da}>Titik awal</button><button data-act="go" ${da}>Jadikan tujuan</button><button class="full" data-act="add" ${da}>Tambah tujuan</button></span>${window.isoBtn?isoBtn(o.lat,o.lon,o.name,'odp'):''}`:`<button data-act="from" ${da}>Titik awal</button><button data-act="go" ${da}>Jadikan tujuan</button><button${window.isoBtn?'':' class="full"'} data-act="add" ${da}>Tambah tujuan</button>${(window.isoBtn?isoBtn(o.lat,o.lon,o.name,'odp').replace('g full iso','g iso'):'')}`}<button class="g" data-act="copy" data-v="${ll}">Salin koordinat</button><button class="g" data-act="copy" data-v="https://www.google.com/maps?q=${String(ll).replace(/\s/g,'')}">Salin link Gmaps</button></div></div>`;
 }
 function odpRows(o){
   if(o[6]==='GOLIVE')return [['STO',o[7]||'-'],['Status','ODP baru (GOLIVE)'],['LOP',esc(o[9]||'-')],['Port','belum ada di ODP KPG']];
@@ -2569,7 +2569,7 @@ try{if(localStorage.getItem('odpMin')==='1')setMin(true)}catch(e){}
 <script>
 /* versi peta: dibandingkan dengan version.json di server; bila beda, minta muat ulang */
 (function(){
-  const APPV='2026.12.29-1230';
+  const APPV='2026.12.29-1627';
   const fmt=v=>{const m=String(v).match(/^(\d{4})\.(\d{2})\.(\d{2})-(\d{2})(\d{2})$/);if(!m)return v;const B=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];return `${+m[3]} ${B[m[2]-1]} ${m[1]} ${m[4]}.${m[5]}`};
   const sh=v=>{const m=String(v).match(/^\d{4}\.(\d{2})\.(\d{2})-(\d{2})(\d{2})$/);return m?`${+m[2]}-${['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'][m[1]-1]} ${m[3]}.${m[4]}`:v};const el=document.getElementById('appVer');if(el){el.textContent=' · v'+sh(APPV);el.title='Versi '+fmt(APPV)}
   let shown=false;
