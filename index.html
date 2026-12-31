@@ -1010,6 +1010,10 @@ button.ghost{border:1.5px solid var(--line);background:transparent}
 .dt-row button{background:var(--boff-bg);border:1.5px solid var(--boff-bd);color:var(--boff-fg)}
 .dt-row button.on,.bm button.on,.pop button.on,#dList button.on,#kList button.on{background:#4cc3e0!important;border-color:#4cc3e0!important;color:#06222b!important;outline:none!important;box-shadow:none!important}
 .dt-row button.on::before{content:'✓ '}
+.pop .acts{gap:5px;margin-top:7px}
+.pop .acts button,.pop .acts a{font:600 11.5px var(--sans);padding:6px 6px;border-radius:8px;min-height:31px;line-height:1.2}
+.pop .acts button.full{flex:1 1 100%}
+.hidc{font-size:12px!important;padding:6px 8px!important;margin:7px 0 2px!important}
 /* ===== Home ID ===== */
 .dt-hid{margin-top:8px;padding-top:7px;border-top:1px solid var(--line);font-size:12.5px;line-height:1.5;color:var(--muted)}
 .dt-hid b{color:var(--fg)}
@@ -1272,7 +1276,7 @@ function popup(o){
   const rows=o.rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')+(beta&&!o.det?'<tr><td>Program</td><td><b style="color:#d4002a">ODP BETA</b></td></tr>':'');
   const da=`data-lat="${o.lat}" data-lon="${o.lon}" data-name="${esc(o.name)}"`;
   return `<div class="pop"><button class="xclose" data-act="close">Tutup</button><h3>${esc(o.name)}</h3><table>${rows}${o.det?'':`<tr><td>Koordinat</td><td style="font-family:monospace">${ll}</td></tr>`}</table>${beta&&!o.det?`<div class="kvw"><img class="kvimg" data-act="kv" src="${KV}" alt="KV Program ODP BETA"><small>Ketuk gambar untuk memperbesar</small></div>`:''}
-  <div class="acts">${o.det?`<button class="g full det" data-act="detail" ${da}>Detail ODP</button>`:''}${window.DEPON?`<button class="full" type="button" onclick="event.stopPropagation();this.nextElementSibling.hidden=false;this.remove()">Tampilkan opsi rute</button><span class="rtx" hidden style="display:contents"><button data-act="from" ${da}>Titik awal</button><button data-act="go" ${da}>Jadikan tujuan</button><button class="full" data-act="add" ${da}>Tambah tujuan</button></span>${window.isoBtn?isoBtn(o.lat,o.lon,o.name,'odp'):''}`:`<button data-act="from" ${da}>Titik awal</button><button data-act="go" ${da}>Jadikan tujuan</button><button${window.isoBtn?'':' class="full"'} data-act="add" ${da}>Tambah tujuan</button>${(window.isoBtn?isoBtn(o.lat,o.lon,o.name,'odp').replace('g full iso','g iso'):'')}`}${o.det&&window.selBtns?selBtns('o:'+o.name,'odp'):''}<button class="g" data-act="copy" data-v="${ll}">Salin koordinat</button><button class="g" data-act="copy" data-v="https://www.google.com/maps?q=${String(ll).replace(/\s/g,'')}">Salin link Gmaps</button></div></div>`;
+  <div class="acts">${o.det?`<button class="g det" data-act="detail" ${da}>Detail ODP</button>`:''}${window.DEPON?`<button type="button" onclick="event.stopPropagation();this.nextElementSibling.hidden=false;this.remove()">Opsi rute</button><span class="rtx" hidden style="display:contents"><button data-act="from" ${da}>Titik awal</button><button data-act="go" ${da}>Jadikan tujuan</button><button class="full" data-act="add" ${da}>Tambah tujuan</button></span>${window.isoBtn?isoBtn(o.lat,o.lon,o.name,'odp').replace('g full iso','g iso'):''}`:`<button data-act="from" ${da}>Titik awal</button><button data-act="go" ${da}>Jadikan tujuan</button><button${window.isoBtn?'':' class="full"'} data-act="add" ${da}>Tambah tujuan</button>${(window.isoBtn?isoBtn(o.lat,o.lon,o.name,'odp').replace('g full iso','g iso'):'')}`}${o.det&&window.selBtns?selBtns('o:'+o.name,'odp'):''}<button class="g" data-act="copy" data-v="${ll}">Salin koordinat</button><button class="g" data-act="copy" data-v="https://www.google.com/maps?q=${String(ll).replace(/\s/g,'')}">Salin link Gmaps</button></div></div>`;
 }
 function odpRows(o){
   if(o[6]==='GOLIVE')return [['STO',o[7]||'-'],['Status','ODP baru (GOLIVE)'],['LOP',esc(o[9]||'-')],['Port','belum ada di ODP KPG']];
@@ -2129,21 +2133,29 @@ window.hidRefresh=async()=>{const my=++hidSeq;
   for(const r of R){let n=0;hidIn(box(r.p),(t,i)=>{if(m2(r.p,hLL(t,i))<=250){n++;C.add(t.I[i])}});rad.set(r.k,n)}
   for(const r of I){let n=0;const S=r.samp;if(S&&S.length)hidIn(box([r.a,r.b]),(t,i)=>{const h=hLL(t,i);let bd=1e9,bs=null;for(const s of S){const d=m2(h,s);if(d<bd){bd=d;bs=s}}if(bs&&bs[2]+bd<=250){n++;C.add(t.I[i])}});iso.set(r.k,n)}
   CNT.clear();C.forEach(v=>CNT.add(v));hidRes={rad,iso};hidBusy=false;hidDom();if(map.hasLayer(hidG))hidG.redraw()};
-const hTxt=(l,n)=>`${l}: <b>${n.toLocaleString('id-ID')} rumah</b>${n?`<br>→ potensi ±${Math.ceil(n/8)} ODP 8 port tambahan`:''}`;
+const hTxt=(l,n,x)=>`${l}: <b>${n.toLocaleString('id-ID')} rumah</b><small>${n?`potensi ±${Math.ceil(n/8)} ODP 8 port`:''}${n&&x?' · ':''}${x||''}</small>`;
 function hidPut(el,rk,ik,before){let d=el.querySelector(':scope > .hidc');const A=[];
-  if(on&&showHid){if(rk&&window.radHas&&radHas(rk))A.push(hidRes.rad.has(rk)&&!hidBusy?hTxt('Home ID available ≤250 m',hidRes.rad.get(rk)):'Menghitung Home ID di radius…');
-    if(ik&&window.isoOn&&isoOn(ik))A.push(hidRes.iso.has(ik)&&!hidBusy?hTxt('Home ID dalam jangkauan darat 250 m',hidRes.iso.get(ik))+'<small>dihitung: jarak lewat jalan + jalan ke rumah ≤250 m</small>':'Menghitung Home ID di jangkauan darat…')}
-  if(!A.length){if(d)d.remove();return}
+  if(on&&showHid){if(rk&&window.radHas&&radHas(rk))A.push(hidRes.rad.has(rk)&&!hidBusy?hTxt('Home ID radius 250 m',hidRes.rad.get(rk)):'Menghitung Home ID di radius…');
+    if(ik&&window.isoOn&&isoOn(ik))A.push(hidRes.iso.has(ik)&&!hidBusy?hTxt('Home ID jangkauan darat',hidRes.iso.get(ik),'jalan + ke rumah ≤250 m'):'Menghitung Home ID di jangkauan darat…')}
+  if(!A.length){if(d){d.remove();return 1}return 0}
   if(!d){d=document.createElement('div');d.className='hidc';if(before)el.insertBefore(d,before);else el.appendChild(d)}
-  d.innerHTML=A.map(x=>'<div>'+x+'</div>').join('')}
+  const h=A.map(x=>'<div>'+x+'</div>').join('');if(d.innerHTML===h)return 0;d.innerHTML=h;return 1}
 function hidDom(){document.querySelectorAll('.leaflet-popup .pop').forEach(pp=>{const rb=pp.querySelector('button[data-sk][data-sa="rad"]'),ib=pp.querySelector('button[data-act="iso"]');let ik=null;
     if(ib){const id=ib.dataset.id;ik=id!=null&&id!==''?String(id):(+ib.dataset.lat).toFixed(6)+','+(+ib.dataset.lon).toFixed(6)}
-    hidPut(pp,rb&&rb.dataset.sk,ik,pp.querySelector(':scope > .acts'))});
+    if(hidPut(pp,rb&&rb.dataset.sk,ik,pp.querySelector(':scope > .acts'))){const pu=map._popup;if(pu&&pu._container&&pu._container.contains(pp)){pu._updateLayout();pu._updatePosition();pu._adjustPan()}}});
   document.querySelectorAll('#dList li[data-id]').forEach(li=>hidPut(li,'p:'+li.dataset.id,'pin:'+li.dataset.id,null))}
 window.hidDom=hidDom;window._hidVM=VM;
 map.on('popupopen',()=>setTimeout(hidDom));
 new MutationObserver(()=>setTimeout(hidDom)).observe($('dList'),{childList:true});
 restore();
+})();
+(function(){/* popup otomatis bergeser supaya tidak tertutup toolbar DEP (atas) atau panel bawah (HP) */
+  const _ap=L.Popup.prototype._adjustPan;
+  L.Popup.prototype._adjustPan=function(e){const m=this._map;if(m){const M=m.getContainer().getBoundingClientRect(),d=$('dtool'),c=$('ctrl');let t=5,bt=5;
+      if(d&&!d.hidden){const r=d.getBoundingClientRect();if(r.height)t=Math.max(5,r.bottom-M.top+8)}
+      if(c&&innerWidth<=620){const r=c.getBoundingClientRect();if(r.height&&r.top<M.bottom)bt=Math.max(5,M.bottom-r.top+8)}
+      if(t+bt>M.height*.7)bt=5;this.options.autoPanPaddingTopLeft=L.point(5,t);this.options.autoPanPaddingBottomRight=L.point(5,bt)}
+    return _ap.call(this,e)};
 })();
 (function(){/* angka zoom: di atas tombol +/- (layar lebar) dan di bawah tombol kanan atas (HP) */
   const Z=L.Control.extend({options:{position:'bottomright'},onAdd(){const d=L.DomUtil.create('div','zlv');d.innerHTML='<span>zoom</span><b></b>';return d}});
@@ -2421,8 +2433,8 @@ try{if(localStorage.getItem('odpMin')==='1')setMin(true)}catch(e){}
     $('isoTxt').textContent='Jangkauan darat 250 m (menyusuri jalan): '+n+' titik'+(w?' · menghitung '+w+'…':'')+(n>=MAX?' (maks '+MAX+')':'');document.querySelectorAll('#dList [data-d="iso"]').forEach(x=>{const k='pin:'+x.closest('li').dataset.id,s=S.get(k);x.textContent=lbl(k,1);x.classList.toggle('on',!!(s&&s.l))});
     document.querySelectorAll('#kList li[data-id]').forEach(li=>{const sid=li.dataset.id,n=isoSetN(sid),x=li.querySelector('[data-k="isox"]'),y=li.querySelector('[data-k="iso"]');if(x)x.hidden=!n;if(y){const tot=(window.kmlOdpPts?kmlOdpPts(sid):[]).length,done=[...S.values()].filter(v=>v.l&&v.k.startsWith('kml:'+sid+':')).length;y.textContent=n?(done<n?'Menghitung '+done+'/'+n+'…':'Jangkauan darat ('+n+'/'+tot+')'):'Jangkauan darat ('+tot+' ODP)'}})};
   const lbl=(k,sh)=>{const s=S.get(k);return sh?(!s?'Jangkauan darat':s.l?'✓ Jangkauan darat':'Menghitung…'):(!s?'Jangkauan darat 250 m':s.l?'Hapus jangkauan darat':'Menghitung jangkauan…')};window.isoLbl=lbl;
-  window.isoBtn=(a,b,n,k,id)=>{const t=lbl(key(a,b,id));
-    return `<button class="g full iso${S.get(key(a,b,id))&&S.get(key(a,b,id)).l?' on':''}" data-act="iso" data-k="${k}"${id!=null?` data-id="${id}"`:''} data-lat="${a}" data-lon="${b}" data-name="${esc(n||'')}">${S.get(key(a,b,id))&&S.get(key(a,b,id)).l?'✓ ':''}${t}</button>`};
+  window.isoBtn=(a,b,n,k,id)=>{const t=lbl(key(a,b,id),1);
+    return `<button class="g full iso${S.get(key(a,b,id))&&S.get(key(a,b,id)).l?' on':''}" data-act="iso" data-k="${k}"${id!=null?` data-id="${id}"`:''} data-lat="${a}" data-lon="${b}" data-name="${esc(n||'')}">${t}</button>`};
   async function run(){if(busy||!Q.length)return;busy=true;const it=Q.shift();bar();
     const wait=Math.max(0,1100-(Date.now()-last));if(wait)await new Promise(r=>setTimeout(r,wait));last=Date.now();
     try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),20000);
@@ -2528,13 +2540,13 @@ try{if(localStorage.getItem('odpMin')==='1')setMin(true)}catch(e){}
   let tR,tD;const redraw=(d=1)=>{prune();ui();clearTimeout(tR);tR=setTimeout(drawRad,40);if(window.hidRefresh)setTimeout(hidRefresh,50);if(d){clearTimeout(tD);tD=setTimeout(drawDst,150)}};
   window.pinRefresh=()=>redraw();window.radRefresh=()=>redraw(0);
   window.radHas=k=>RAD.has(k);window.radItems=()=>[...RAD].map(k=>{const q=pos(k);return q?{k,p:q.p}:null}).filter(Boolean);
-  const L1={rad:['Radius 250 m','✓ Hapus radius'],o:['Jarak ke ODP','✓ Hapus jarak ke ODP'],p:['Jarak ke placemark','✓ Hapus jarak ke placemark']};
+  const L1={rad:['Radius 250 m','✓ Radius 250 m'],o:['Jarak ke ODP','✓ Jarak ke ODP'],p:['Jarak ke placemark','✓ Jarak ke placemark']};
   const isOn=(k,a)=>a==='rad'?RAD.has(k):!!(DST.get(k)&&DST.get(k).has(a));
   const btn=(k,a,cls)=>`<button type="button" class="${a==='rad'?'rad':'dst'}${cls||''}${isOn(k,a)?' on':''}" data-sk="${esc(k)}" data-sa="${a}" onclick="selT(event,this)">${L1[a][isOn(k,a)?1:0]}</button>`;
   const L2={rad:['Radius','✓ Radius'],o:['Jarak ODP','✓ Jarak ODP'],p:['Jarak placemark','✓ Jarak placemark']};
   window.selBtn=(k,a)=>`<button type="button" class="cb${isOn(k,a)?' on':''}" data-sk="${esc(k)}" data-sa="${a}" onclick="selT(event,this)">${L2[a][isOn(k,a)?1:0]}</button>`;
   window.selBtns=(k,kind)=>{const ds=kind==='pin'?['p','o']:(window.DEPON?['o','p']:['o']);
-    return btn(k,'rad',' full')+ds.map(a=>btn(k,a,ds.length===1?' full':'')).join('')};
+    return btn(k,'rad','')+ds.map(a=>btn(k,a,'')).join('')};
   window.selT=(e,b)=>{e.stopPropagation();e.preventDefault();const k=b.dataset.sk,a=b.dataset.sa;
     if(a==='rad'){RAD.has(k)?RAD.delete(k):RAD.add(k)}else{const s=DST.get(k)||new Set();s.has(a)?s.delete(a):s.add(a);s.size?DST.set(k,s):DST.delete(k)}
     document.querySelectorAll('button[data-sk]').forEach(x=>{if(x.dataset.sk===k){const on=isOn(k,x.dataset.sa);x.classList.toggle('on',on);x.textContent=(x.classList.contains('cb')?L2:L1)[x.dataset.sa][on?1:0]}});
@@ -2762,7 +2774,7 @@ try{if(localStorage.getItem('odpMin')==='1')setMin(true)}catch(e){}
 <script>
 /* versi peta: dibandingkan dengan version.json di server; bila beda, minta muat ulang */
 (function(){
-  const APPV='2026.12.31-2312';
+  const APPV='2026.12.31-2345';
   const fmt=v=>{const m=String(v).match(/^(\d{4})\.(\d{2})\.(\d{2})-(\d{2})(\d{2})$/);if(!m)return v;const B=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];return `${+m[3]} ${B[m[2]-1]} ${m[1]} ${m[4]}.${m[5]}`};
   const sh=v=>{const m=String(v).match(/^\d{4}\.(\d{2})\.(\d{2})-(\d{2})(\d{2})$/);return m?`${+m[2]}-${['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'][m[1]-1]} ${m[3]}.${m[4]}`:v};const el=document.getElementById('appVer');if(el){el.textContent=' · v'+sh(APPV);el.title='Versi '+fmt(APPV)}
   let shown=false;
