@@ -1003,6 +1003,31 @@ button.ghost{border:1.5px solid var(--line);background:transparent}
 	-o-transition: -o-stroke-dashoffset 0.3s ease-out, -o-stroke-opacity 0.3s ease-in;
 	transition: stroke-dashoffset 0.3s ease-out, stroke-opacity 0.3s ease-in;
 }
+/* ===== tombol: OFF berisi biru-toska terang, ON biru muda + ✓ ===== */
+:root{--boff-bg:#e1f3f8;--boff-bd:#0b6e8a;--boff-fg:#0b5c73}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--boff-bg:rgba(76,195,224,.18);--boff-bd:#4cc3e0;--boff-fg:#c8f1fa}}
+:root[data-theme="dark"]{--boff-bg:rgba(76,195,224,.18);--boff-bd:#4cc3e0;--boff-fg:#c8f1fa}
+.dt-row button{background:var(--boff-bg);border:1.5px solid var(--boff-bd);color:var(--boff-fg)}
+.dt-row button.on,.bm button.on,.pop button.on,#dList button.on,#kList button.on{background:#4cc3e0!important;border-color:#4cc3e0!important;color:#06222b!important;outline:none!important;box-shadow:none!important}
+.dt-row button.on::before{content:'✓ '}
+/* ===== Home ID ===== */
+.dt-hid{margin-top:8px;padding-top:7px;border-top:1px solid var(--line);font-size:12.5px;line-height:1.5;color:var(--muted)}
+.dt-hid b{color:var(--fg)}
+.dt-hid .hz{display:inline-block;border-radius:6px;padding:0 7px;font-weight:700;background:#2e9e44;color:#fff}
+.dt-hid .hz.lo{background:#e2a50f;color:#1b1300}
+.dt-hid .dt-row{margin-top:6px;gap:6px 10px}
+.dt-hid .hlab{font-size:12.5px}
+.dt-hid .hleg{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;font-size:12px}
+.dt-hid .hleg i{display:inline-block;width:10px;height:10px;border-radius:2px;border:1.5px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.3)}
+.hidc{margin:8px 0 4px;background:rgba(46,158,68,.12);border:1px solid #2e9e44;border-radius:10px;padding:7px 9px;font-size:12.5px;line-height:1.45;color:inherit}
+.hidc>div+div{margin-top:5px;padding-top:5px;border-top:1px dashed rgba(46,158,68,.55)}
+.hidc small{display:block;opacity:.75;font-size:11px}
+#dList .hidc{margin:6px 0 0}
+.zlv{background:var(--panel);color:var(--fg);font-family:var(--sans);text-align:center;border-radius:8px;box-shadow:0 1px 6px rgba(0,0,0,.35);line-height:1.1;padding:4px 0 5px;width:36px}
+.zlv span{display:block;font-size:9px;color:var(--muted);font-weight:600}
+.zlv b{font-size:15px}
+.bm .zlv{display:none;width:42px;border-radius:10px}
+@media (max-width:620px){.leaflet-control.zlv{display:none}.bm .zlv{display:block}}
 </style>
 
 </head>
@@ -1136,11 +1161,17 @@ button.ghost{border:1.5px solid var(--line);background:transparent}
     <button type="button" id="tPin">Placemark <em>OFF</em></button>
     <button type="button" id="tGrid">Grid 250 m <em>OFF</em></button>
     <button type="button" id="tBld">Bangunan <em>OFF</em></button>
+    <button type="button" id="tHid">Home ID <em>OFF</em></button>
   </div>
   <div class="dt-row" id="dtDraw" hidden>
     <span id="dtMsg"></span>
     <button type="button" id="tUndo">Urung titik</button>
     <button type="button" id="tPinUndo">Urung placemark</button>
+  </div>
+  <div class="dt-hid" id="dtHid" hidden>
+    <div>Data Home ID <span id="hidV">26 Nov 2026</span> · <b id="hidN">–</b> rumah di layar</div>
+    <div>Titik muncul mulai <b>zoom 17</b> · sekarang <span class="hz" id="hidZ">zoom –</span></div>
+    <div class="dt-row"><span class="hlab">Tampilkan:</span><button type="button" id="tHidL">Garis rumah → ODP <em>OFF</em></button><span class="hleg"><i style="background:#2e9e44"></i>Home ID available</span><span class="hleg"><i style="background:#0072B2"></i>Tanpa Home ID</span></div>
   </div>
   <div class="dt-st" id="dtSt"></div>
   <div class="dt-bleg" id="dtBleg" hidden><span><i class="bf"></i>pasti: terdeteksi AI Google (keyakinan &ge;65%), atap &ge;15 m&sup2;</span><span><i class="bk"></i>kemungkinan: atap &lt;15 m&sup2; atau hanya terdeteksi Microsoft</span><span>Bangunan lebih baru dari citra AI bisa belum ada. Hitungan utama pakai yang pasti.</span></div>
@@ -2011,8 +2042,113 @@ $('dFile').onchange=async()=>{const f=$('dFile').files[0];$('dFile').value='';if
   catch(err){st('Gagal membaca file. Pastikan formatnya .kml atau .kmz.')}};
 
 window.depPolyInfo=async P=>{const it={P};await stats(it);return polyHtml(it)};window.depAdd=(a,b,c,ds)=>addItem(a,b,c,undefined,true,ds);window.depHasPoly=P=>items.some(i=>i.type==='poly'&&i.P.length===P.length&&i.P.every((q,k)=>Math.abs(q[0]-P[k][0])<1e-6&&Math.abs(q[1]-P[k][1])<1e-6));window.depRender=()=>{save();render()};window.depUnzip=unzipKml;window.depAsk=ask;window.depItemsN=()=>items.length;window.depClearItems=()=>{drawL.clearLayers();items.length=0;save();render()};window.depPins=()=>items.filter(i=>i.type==='pin').map(i=>i.l.getLatLng());window.depPinItems=()=>items.filter(i=>i.type==='pin').map(i=>({id:i.id,g:i.l.getLatLng(),n:i.name}));
+/* ---------- Home ID: rumah available dari data resmi kantor pusat (folder hid/) ---------- */
+let showHid=false,hidLine=false,HIX=null,hidRes={rad:new Map(),iso:new Map()},hidSeq=0,hidBusy=false;
+const HZ=17,HT=new Map(),HL=new Map(),CNT=new Set(),VM=new Map(),ODPN=new Map(ODP.map(o=>[o[0],o]));
+map.createPane('hidL').style.zIndex=391;map.getPane('hidL').style.pointerEvents='none';
+map.createPane('hidP').style.zIndex=392;map.getPane('hidP').style.pointerEvents='none';
+async function hidIdx(){if(HIX)return HIX;const r=await fetch('hid/index.json',{cache:'no-cache'});if(!r.ok)throw 0;HIX=await r.json();
+  if(HIX.v){const a=String(HIX.v).split('-');if(a.length===3)$('hidV').textContent=(+a[2])+' '+BLN[+a[1]-1].slice(0,3)+' '+a[0]}return HIX}
+function hidKeys(bb){const s=HIX.s,o=[];for(let i=Math.floor(bb[0]/s);i<=Math.floor(bb[2]/s);i++)for(let j=Math.floor(bb[1]/s);j<=Math.floor(bb[3]/s);j++){const k=i+'_'+j;if(HIX.t[k])o.push(k)}return o}
+async function hidEnsure(bb){try{await hidIdx()}catch(e){st('Data Home ID belum tersedia (folder hid belum di-upload, atau file dibuka langsung dari komputer).');return 0}
+  const ks=hidKeys(bb).filter(k=>!HT.has(k));if(!ks.length)return 0;
+  await Promise.all(ks.map(k=>{if(!HL.has(k))HL.set(k,fetch('hid/'+k+'.json?v='+HIX.v).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{
+      const p=j.p,n=p.length/4,X=new Int32Array(n),Y=new Int32Array(n),I=new Array(n),O=new Uint16Array(n);let x=0,y=0;
+      for(let a=0,b=0;b<n;a+=4,b++){x+=p[a];y+=p[a+1];X[b]=x;Y[b]=y;I[b]=p[a+2];O[b]=p[a+3]}HT.set(k,{X,Y,I,O,o:j.o})}).catch(()=>{}).finally(()=>HL.delete(k)));
+    return HL.get(k)}));
+  return ks.length}
+function hidIn(bb,fn){if(!HIX)return;const x0=bb[0]*1e5,x1=bb[2]*1e5,y0=bb[1]*1e5,y1=bb[3]*1e5;
+  for(const k of hidKeys(bb)){const t=HT.get(k);if(!t)continue;const X=t.X,Y=t.Y;let lo=0,hi=X.length;
+    while(lo<hi){const m=(lo+hi)>>1;if(X[m]<x0)lo=m+1;else hi=m}
+    for(let i=lo;i<X.length&&X[i]<=x1;i++){const y=Y[i];if(y>=y0&&y<=y1)fn(t,i)}}}
+const hLL=(t,i)=>[t.Y[i]/1e5,t.X[i]/1e5];
+/* titik Home ID dirapikan ke titik bangunan terdekat (<=10 m) hanya untuk tampilan; hitungan tetap pakai koordinat resmi.
+   Bangunan "pasti" tanpa Home ID dalam 10 m -> titik biru. */
+function model(bb){const ph=.00016,pb=.00034,cs=.0001,kx=111320*Math.cos(10.2*Math.PI/180);
+  const P=[bb[0]-pb,bb[1]-pb,bb[2]+pb,bb[3]+pb],BH=new Map(),bl=[];
+  ptsIn(P,(x,y,t)=>{if(t)return;const n=bl.length;bl.push([x,y,0]);const k=Math.floor(x/cs)+':'+Math.floor(y/cs);let a=BH.get(k);if(!a)BH.set(k,a=[]);a.push(n)});
+  const G=new Map();
+  hidIn([bb[0]-ph,bb[1]-ph,bb[2]+ph,bb[3]+ph],(t,i)=>{const x=t.X[i]/1e5,y=t.Y[i]/1e5,cx=Math.floor(x/cs),cy=Math.floor(y/cs);let best=-1,bd=10;
+    for(let a=cx-1;a<=cx+1;a++)for(let b=cy-1;b<=cy+1;b++){const A=BH.get(a+':'+b);if(!A)continue;for(const n of A){const q=bl[n],d=Math.hypot((q[0]-x)*kx,(q[1]-y)*111320);if(d<bd){bd=d;best=n}}}
+    let k,g;if(best>=0){bl[best][2]=1;k='b'+best;g=G.get(k);if(!g)G.set(k,g={x:bl[best][0],y:bl[best][1],h:[],m:1})}
+    else{k='p'+t.X[i]+':'+t.Y[i];g=G.get(k);if(!g)G.set(k,g={x,y,h:[],m:0})}
+    g.h.push([t,i])});
+  const out=[],inb=(x,y)=>x>=bb[0]&&x<bb[2]&&y>=bb[1]&&y<bb[3];
+  for(const g of G.values())if(inb(g.x,g.y)){g.g=1;out.push(g)}
+  for(const q of bl)if(!q[2]&&inb(q[0],q[1]))out.push({x:q[0],y:q[1],g:0,m:1});
+  return out}
+const HidG=L.GridLayer.extend({createTile(c){const t=document.createElement('canvas'),R=Math.min(2,window.devicePixelRatio||1);t.width=t.height=256*R;
+  if(c.z<HZ)return t;const g=t.getContext('2d');g.scale(R,R);const s=c.scaleBy(L.point(256,256)),nw=map.unproject(s,c.z),se=map.unproject(s.add([256,256]),c.z);
+  const M=model([nw.lng,se.lat,se.lng,nw.lat]);VM.set(this._tileCoordsToKey(c),M);
+  const r=c.z>=19?5.5:c.z>=18?4.5:3.5,o=r+2.6;g.lineJoin='round';
+  for(const m of M){const p=map.project([m.y,m.x],c.z).subtract(s),x=Math.round(p.x)+.5,y=Math.round(p.y)+.5;
+    if(showBld&&m.m){g.strokeStyle='#ff8c00';g.lineWidth=1.4;g.strokeRect(x-o,y-o,2*o,2*o)}
+    if(m.g&&m.h.some(h=>CNT.has(h[0].I[h[1]]))){const w=showBld&&m.m?o+2:r+2.6;g.strokeStyle='#fff';g.lineWidth=1.8;g.strokeRect(x-w,y-w,2*w,2*w)}
+    g.fillStyle=m.g?'#2e9e44':'#0072B2';g.fillRect(x-r,y-r,2*r,2*r);g.strokeStyle='#fff';g.lineWidth=1.3;g.strokeRect(x-r,y-r,2*r,2*r);
+    if(m.g&&m.h.length>1){const tx=String(m.h.length);g.font='700 10px Poppins,system-ui,sans-serif';const w=Math.max(15,g.measureText(tx).width+8),bx=x+r+1,by=y-r-12;
+      g.fillStyle='#1b2733';g.strokeStyle='#fff';g.lineWidth=1.3;g.beginPath();if(g.roundRect)g.roundRect(bx,by,w,14,7);else g.rect(bx,by,w,14);g.fill();g.stroke();
+      g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.fillText(tx,bx+w/2,by+7.5)}}
+  return t}});
+const hidG=new HidG({pane:'hidP',updateWhenZooming:false});
+hidG.on('tileunload',e=>VM.delete(hidG._tileCoordsToKey(e.coords)));
+const hidRR=L.canvas({pane:'hidL',padding:.3}),hidLG=L.layerGroup();
+function hidLines(){hidLG.clearLayers();if(!(on&&showHid&&hidLine&&map.getZoom()>=HZ)){map.removeLayer(hidLG);return}
+  const segs=[];for(const m of model(viewBB(.15)))if(m.g)for(const h of m.h){const t=h[0],i=h[1],o=t.O[i]&&ODPN.get(t.o[t.O[i]-1]);if(o)segs.push([[m.y,m.x],[o[1],o[2]]])}
+  if(segs.length)L.polyline(segs,{renderer:hidRR,color:'#2e9e44',weight:1.2,opacity:.65,interactive:false}).addTo(hidLG);hidLG.addTo(map)}
+function hidZoom(){const z=Math.round(map.getZoom()),e=$('hidZ');e.textContent='zoom '+z+(z>=HZ?' ✓':' · perbesar');e.classList.toggle('lo',z<HZ)}
+function hidCnt(){let n=0;if(on&&showHid&&map.getZoom()>=HZ)hidIn(viewBB(),()=>{n++});$('hidN').textContent=on&&showHid&&map.getZoom()>=HZ?n.toLocaleString('id-ID'):'–'}
+function hidRedraw(){if(map.hasLayer(hidG))hidG.redraw();hidLines();hidCnt()}
+function hidLayers(){const act=on&&showHid,z=map.getZoom();$('dtHid').hidden=!act;hidZoom();
+  if(act&&z>=HZ){hidG.addTo(map);const bb=viewBB(.2);hidEnsure(bb).then(n=>{if(n)hidRedraw();else{hidLines();hidCnt()}});ensure(bb)}
+  else{map.removeLayer(hidG);VM.clear()}
+  if(!act&&(hidRes.rad.size||hidRes.iso.size||CNT.size))hidRefresh();
+  hidLines();hidCnt()}
+const _ly=layers;layers=function(){_ly();hidLayers()};
+const _rd=redraw;redraw=function(){_rd();if(map.hasLayer(hidG))hidG.redraw();hidLines()};
+map.on('zoomend',hidZoom);
+$('tHid').onclick=()=>{showHid=!showHid;btn('tHid',showHid);layers();hidRefresh()};
+$('tHidL').onclick=()=>{hidLine=!hidLine;btn('tHidL',hidLine);hidLines()};
+/* ketuk titik rumah -> info Home ID */
+function hidPop(m){const R=m.h.map(h=>{const t=h[0],i=h[1],nm=t.O[i]?t.o[t.O[i]-1]:'',o=nm&&ODPN.get(nm);return {id:t.I[i],nm,d:o?m2(hLL(t,i),[o[1],o[2]]):null}});
+  const od=r=>r.nm?`<b>${esc(r.nm)}</b>${r.d!=null?` · ±${Math.round(r.d)} m`:' · tidak ada di peta'}`:'belum tercatat';
+  const ll=m.y.toFixed(6)+', '+m.x.toFixed(6);
+  const body=R.length===1?`<h3>Home ID ${R[0].id}</h3><table><tr><td>ODP tercatat</td><td>${od(R[0])}</td></tr><tr><td>Status</td><td>Available (belum berlangganan)</td></tr><tr><td>Koordinat</td><td style="font-family:monospace">${ll}</td></tr></table>`
+    :`<h3>${R.length} Home ID di bangunan ini</h3><table>${R.map(r=>`<tr><td>${r.id}</td><td>${od(r)}</td></tr>`).join('')}<tr><td>Status</td><td>Available (belum berlangganan)</td></tr></table>`;
+  L.popup({offset:[0,-4]}).setLatLng([m.y,m.x]).setContent(`<div class="pop"><button class="xclose" data-act="close">Tutup</button>${body}<div class="hint" style="margin-top:4px;font-size:11px;opacity:.8">Jarak = garis lurus ke ODP tercatat.</div><div class="acts"><button class="g full" data-act="copy" data-v="${R.map(r=>r.id).join(', ')}">Salin Home ID</button></div></div>`).openOn(map)}
+const _dc=window.depClick;window.depClick=e=>{if(!on)return false;if(tool)return _dc(e);
+  if(showHid&&map.getZoom()>=HZ&&map.hasLayer(hidG)){const pt=map.latLngToContainerPoint(e.latlng);let best=null,bd=15;
+    for(const M of VM.values())for(const m of M){if(!m.g)continue;const d=map.latLngToContainerPoint([m.y,m.x]).distanceTo(pt);if(d<bd){bd=d;best=m}}
+    if(best){hidPop(best);return true}}
+  return _dc(e)};
+/* hitung Home ID di radius 250 m dan jangkauan darat 250 m: titik jalan terjangkau yang paling dekat ke rumah, lalu jarak lewat jalan sampai titik itu + jarak titik itu ke rumah <= 250 m */
+window.hidRefresh=async()=>{const my=++hidSeq;
+  if(!(on&&showHid)){CNT.clear();hidRes={rad:new Map(),iso:new Map()};hidDom();if(map.hasLayer(hidG))hidG.redraw();return}
+  const R=window.radItems?radItems():[],I=window.isoItems?isoItems():[];
+  if(R.length||I.length){hidBusy=true;hidDom();await Promise.all(R.map(r=>r.p).concat(I.map(r=>[r.a,r.b])).map(p=>hidEnsure([p[1]-.004,p[0]-.004,p[1]+.004,p[0]+.004])));if(my!==hidSeq)return}
+  const C=new Set(),rad=new Map(),iso=new Map(),box=p=>[p[1]-.0029,p[0]-.0027,p[1]+.0029,p[0]+.0027];
+  for(const r of R){let n=0;hidIn(box(r.p),(t,i)=>{if(m2(r.p,hLL(t,i))<=250){n++;C.add(t.I[i])}});rad.set(r.k,n)}
+  for(const r of I){let n=0;const S=r.samp;if(S&&S.length)hidIn(box([r.a,r.b]),(t,i)=>{const h=hLL(t,i);let bd=1e9,bs=null;for(const s of S){const d=m2(h,s);if(d<bd){bd=d;bs=s}}if(bs&&bs[2]+bd<=250){n++;C.add(t.I[i])}});iso.set(r.k,n)}
+  CNT.clear();C.forEach(v=>CNT.add(v));hidRes={rad,iso};hidBusy=false;hidDom();if(map.hasLayer(hidG))hidG.redraw()};
+const hTxt=(l,n)=>`${l}: <b>${n.toLocaleString('id-ID')} rumah</b>${n?`<br>→ potensi ±${Math.ceil(n/8)} ODP 8 port tambahan`:''}`;
+function hidPut(el,rk,ik,before){let d=el.querySelector(':scope > .hidc');const A=[];
+  if(on&&showHid){if(rk&&window.radHas&&radHas(rk))A.push(hidRes.rad.has(rk)&&!hidBusy?hTxt('Home ID available ≤250 m',hidRes.rad.get(rk)):'Menghitung Home ID di radius…');
+    if(ik&&window.isoOn&&isoOn(ik))A.push(hidRes.iso.has(ik)&&!hidBusy?hTxt('Home ID dalam jangkauan darat 250 m',hidRes.iso.get(ik))+'<small>dihitung: jarak lewat jalan + jalan ke rumah ≤250 m</small>':'Menghitung Home ID di jangkauan darat…')}
+  if(!A.length){if(d)d.remove();return}
+  if(!d){d=document.createElement('div');d.className='hidc';if(before)el.insertBefore(d,before);else el.appendChild(d)}
+  d.innerHTML=A.map(x=>'<div>'+x+'</div>').join('')}
+function hidDom(){document.querySelectorAll('.leaflet-popup .pop').forEach(pp=>{const rb=pp.querySelector('button[data-sk][data-sa="rad"]'),ib=pp.querySelector('button[data-act="iso"]');let ik=null;
+    if(ib){const id=ib.dataset.id;ik=id!=null&&id!==''?String(id):(+ib.dataset.lat).toFixed(6)+','+(+ib.dataset.lon).toFixed(6)}
+    hidPut(pp,rb&&rb.dataset.sk,ik,pp.querySelector(':scope > .acts'))});
+  document.querySelectorAll('#dList li[data-id]').forEach(li=>hidPut(li,'p:'+li.dataset.id,'pin:'+li.dataset.id,null))}
+window.hidDom=hidDom;window._hidVM=VM;
+map.on('popupopen',()=>setTimeout(hidDom));
+new MutationObserver(()=>setTimeout(hidDom)).observe($('dList'),{childList:true});
 restore();
 })();
+(function(){/* angka zoom: di atas tombol +/- (layar lebar) dan di bawah tombol kanan atas (HP) */
+  const Z=L.Control.extend({options:{position:'bottomright'},onAdd(){const d=L.DomUtil.create('div','zlv');d.innerHTML='<span>zoom</span><b></b>';return d}});
+  const c=new Z().addTo(map),m=document.createElement('div');m.className='zlv';m.innerHTML='<span>zoom</span><b></b>';document.querySelector('.bm').appendChild(m);
+  const u=()=>{const z=Math.round(map.getZoom());c.getContainer().querySelector('b').textContent=z;m.querySelector('b').textContent=z};map.on('zoomend',u);u()})();
 /* ===== KML: impor per file + LOP Drive (khusus mode DEP) ===== */
 (function(){
 const LOPURL='https://script.google.com/macros/s/AKfycbw7hyqkXHudpJqI8fmhWIMzmJyTK1hM27qjUOSu7m99qkwtY8aAXGlozCddg_ML1TGH/exec';
@@ -2276,8 +2412,12 @@ try{if(localStorage.getItem('odpMin')==='1')setMin(true)}catch(e){}
   const sub=(q,s0,s1)=>{const o=[];let acc=0;for(let i=1;i<q.length;i++){const a=q[i-1],b=q[i],l=dm(a,b)||1e-9;
       if(acc+l>=s0&&acc<=s1){const t0=Math.max(0,(s0-acc)/l),t1=Math.min(1,(s1-acc)/l),P=t=>[a[1]+(b[1]-a[1])*t,a[0]+(b[0]-a[0])*t];if(!o.length)o.push(P(t0));if(t1>t0||s0===s1&&!o.length)o.push(P(t1))}acc+=l}return o};
   window.isoOn=k=>{const s=S.get(k);return !!(s&&s.l)};
+  /* titik sampel tiap ±8 m di sepanjang jalan yang terjangkau + jarak lewat jalan dari titik asal (untuk hitung Home ID) */
+  const samp=(ln,base,out)=>{let acc=0;out.push([ln[0][0],ln[0][1],base]);for(let i=1;i<ln.length;i++){const a=ln[i-1],b=ln[i],l=Math.hypot((b[1]-a[1])*111320*Math.cos(a[0]*Math.PI/180),(b[0]-a[0])*110574),n=Math.max(1,Math.ceil(l/8));
+      for(let k=1;k<=n;k++){const t=k/n;out.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,base+acc+l*t])}acc+=l}};
+  window.isoItems=()=>[...S.values()].filter(v=>v.l).map(v=>({k:v.k,a:v.a,b:v.b,samp:v.samp||[]}));
   window.isoN=()=>[...S.values()].filter(v=>v.l).length+Q.length+(busy?1:0);
-  const bar=()=>{const n=[...S.values()].filter(v=>v.l).length,w=Q.length+(busy?1:0);$('isoBar').hidden=!(n||w);if(window.clrUi)setTimeout(clrUi);
+  const bar=()=>{const n=[...S.values()].filter(v=>v.l).length,w=Q.length+(busy?1:0);$('isoBar').hidden=!(n||w);if(window.clrUi)setTimeout(clrUi);if(window.hidRefresh)setTimeout(hidRefresh,60);
     $('isoTxt').textContent='Jangkauan darat 250 m (menyusuri jalan): '+n+' titik'+(w?' · menghitung '+w+'…':'')+(n>=MAX?' (maks '+MAX+')':'');document.querySelectorAll('#dList [data-d="iso"]').forEach(x=>{const k='pin:'+x.closest('li').dataset.id,s=S.get(k);x.textContent=lbl(k,1);x.classList.toggle('on',!!(s&&s.l))});
     document.querySelectorAll('#kList li[data-id]').forEach(li=>{const sid=li.dataset.id,n=isoSetN(sid),x=li.querySelector('[data-k="isox"]'),y=li.querySelector('[data-k="iso"]');if(x)x.hidden=!n;if(y){const tot=(window.kmlOdpPts?kmlOdpPts(sid):[]).length,done=[...S.values()].filter(v=>v.l&&v.k.startsWith('kml:'+sid+':')).length;y.textContent=n?(done<n?'Menghitung '+done+'/'+n+'…':'Jangkauan darat ('+n+'/'+tot+')'):'Jangkauan darat ('+tot+' ODP)'}})};
   const lbl=(k,sh)=>{const s=S.get(k);return sh?(!s?'Jangkauan darat':s.l?'✓ Jangkauan darat':'Menghitung…'):(!s?'Jangkauan darat 250 m':s.l?'Hapus jangkauan darat':'Menghitung jangkauan…')};window.isoLbl=lbl;
@@ -2288,14 +2428,14 @@ try{if(localStorage.getItem('odpMin')==='1')setMin(true)}catch(e){}
     try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),20000);
       const r=await fetch(URL,{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({locations:[{lat:it.a,lon:it.b}],costing:'pedestrian',contours:[{distance:.25}],action:'isochrone',expansion_properties:['distance','pred_edge_id']})});clearTimeout(to);
       if(!r.ok)throw new Error('HTTP '+r.status);const j=await r.json();
-      if(S.get(it.k)===it){const c=COL[it.kind]||COL.odp,g=L.layerGroup(),lines=[],snaps=[];
+      if(S.get(it.k)===it){const c=COL[it.kind]||COL.odp,g=L.layerGroup(),lines=[],snaps=[],smp=[];
         for(const f of (j.features||[])){const q=f.geometry&&f.geometry.coordinates;if(!q||q.length<2)continue;const len=plen(q),dE=+f.properties.distance,org=f.properties.pred_edge_id===INV||dE<len-1;
-          let s0,s1;if(org){s0=Math.max(0,len-dE);s1=Math.min(len,s0+D);snaps.push(sub(q,s0,s0)[0])}else{const dS=dE-len;if(dS>=D)continue;s0=0;s1=Math.min(len,D-dS)}
-          const ln=sub(q,s0,s1);if(ln.length>1)lines.push(ln)}
+          let s0,s1,base=0;if(org){s0=Math.max(0,len-dE);s1=Math.min(len,s0+D);snaps.push(sub(q,s0,s0)[0])}else{const dS=dE-len;if(dS>=D)continue;s0=0;s1=Math.min(len,D-dS);base=dS}
+          const ln=sub(q,s0,s1);if(ln.length>1){lines.push(ln);samp(ln,base,smp)}}
         if(!lines.length)throw new Error('kosong');
         lines.forEach(ln=>{L.polyline(ln,{pane:'isoP',interactive:false,color:'#fff',weight:8,opacity:.55,lineCap:'round'}).addTo(g);L.polyline(ln,{pane:'isoP',interactive:false,color:c,weight:4.5,opacity:.95,lineCap:'round'}).addTo(g)});
         snaps.slice(0,1).forEach(s=>L.polyline([[it.a,it.b],s],{pane:'isoP',interactive:false,color:c,weight:2,dashArray:'4 4',opacity:.9}).addTo(g));
-        it.l=g.addTo(map);it.m=L.circleMarker([it.a,it.b],{pane:'isoP',interactive:false,radius:3,color:c,weight:2,fillOpacity:1}).addTo(map)}}
+        it.samp=smp;it.l=g.addTo(map);it.m=L.circleMarker([it.a,it.b],{pane:'isoP',interactive:false,radius:3,color:c,weight:2,fillOpacity:1}).addTo(map)}}
     catch(e){S.delete(it.k);msg('Gagal menghitung jangkauan darat untuk '+(it.n||'titik ini')+'. Coba lagi sebentar.')}
     busy=false;bar();upd(it.k);run()}
   function msg(t){let w=document.getElementById('gqn');if(!w){w=document.createElement('div');w.id='gqn';w.style.cssText='position:absolute;z-index:900;left:50%;bottom:24px;transform:translateX(-50%);max-width:min(92vw,420px);background:#111418;color:#fff;font-size:12px;line-height:1.4;padding:9px 12px;border-radius:10px;box-shadow:0 4px 14px rgba(0,0,0,.3);text-align:center';document.body.appendChild(w)}w.textContent=t;w.hidden=false;clearTimeout(w._t);w._t=setTimeout(()=>{w.hidden=true},6000)}
@@ -2385,8 +2525,9 @@ try{if(localStorage.getItem('odpMin')==='1')setMin(true)}catch(e){}
   const reset=()=>document.querySelectorAll('button[data-sk]').forEach(x=>{const on=isOn(x.dataset.sk,x.dataset.sa);x.classList.toggle('on',on);x.textContent=(x.classList.contains('cb')?L2:L1)[x.dataset.sa][on?1:0]});
   document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.clrbox button');if(!b)return;e.preventDefault();const c=b.dataset.c;
     if(c==='rad')RAD.clear();else if(c==='dst')DST.clear();else{$('isoClr').click()}reset();redraw(c==='dst')});
-  let tR,tD;const redraw=(d=1)=>{prune();ui();clearTimeout(tR);tR=setTimeout(drawRad,40);if(d){clearTimeout(tD);tD=setTimeout(drawDst,150)}};
+  let tR,tD;const redraw=(d=1)=>{prune();ui();clearTimeout(tR);tR=setTimeout(drawRad,40);if(window.hidRefresh)setTimeout(hidRefresh,50);if(d){clearTimeout(tD);tD=setTimeout(drawDst,150)}};
   window.pinRefresh=()=>redraw();window.radRefresh=()=>redraw(0);
+  window.radHas=k=>RAD.has(k);window.radItems=()=>[...RAD].map(k=>{const q=pos(k);return q?{k,p:q.p}:null}).filter(Boolean);
   const L1={rad:['Radius 250 m','✓ Hapus radius'],o:['Jarak ke ODP','✓ Hapus jarak ke ODP'],p:['Jarak ke placemark','✓ Hapus jarak ke placemark']};
   const isOn=(k,a)=>a==='rad'?RAD.has(k):!!(DST.get(k)&&DST.get(k).has(a));
   const btn=(k,a,cls)=>`<button type="button" class="${a==='rad'?'rad':'dst'}${cls||''}${isOn(k,a)?' on':''}" data-sk="${esc(k)}" data-sa="${a}" onclick="selT(event,this)">${L1[a][isOn(k,a)?1:0]}</button>`;
@@ -2621,7 +2762,7 @@ try{if(localStorage.getItem('odpMin')==='1')setMin(true)}catch(e){}
 <script>
 /* versi peta: dibandingkan dengan version.json di server; bila beda, minta muat ulang */
 (function(){
-  const APPV='2026.12.30-1359';
+  const APPV='2026.12.31-2312';
   const fmt=v=>{const m=String(v).match(/^(\d{4})\.(\d{2})\.(\d{2})-(\d{2})(\d{2})$/);if(!m)return v;const B=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];return `${+m[3]} ${B[m[2]-1]} ${m[1]} ${m[4]}.${m[5]}`};
   const sh=v=>{const m=String(v).match(/^\d{4}\.(\d{2})\.(\d{2})-(\d{2})(\d{2})$/);return m?`${+m[2]}-${['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'][m[1]-1]} ${m[3]}.${m[4]}`:v};const el=document.getElementById('appVer');if(el){el.textContent=' · v'+sh(APPV);el.title='Versi '+fmt(APPV)}
   let shown=false;
